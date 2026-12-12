@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Magnetismo — Simulación interactiva</title>
+    <!-- Página pública de esta simulación: simulaciencia.es. Esta dirección (github.io) es la que carga la web dentro de un iframe; la canónica evita que los buscadores la indexen como página aparte. -->
+    <meta name="description" content="Limaduras de hierro y brújulas sobre una mesa de física: parte un imán y mira que cada trozo tiene su N y su S, repite el experimento de Ørsted, curva un haz de electrones con un campo magnético y genera corriente sin pila con un imán y una bobina.">
+    <link rel="canonical" id="canonical" href="https://simulaciencia.es/simulaciones/magnetismo/">
+    <script>(function(){var d={"en":"en/simulations/","ca":"ca/simulacions/","eu":"eu/simulazioak/","gl":"gl/simulacions/"}[new URLSearchParams(location.search).get('lang')];if(d)document.getElementById('canonical').href='https://simulaciencia.es/'+d+'magnetismo/';})();</script>
+    <script src="js/i18n.js"></script>
+    <script src="js/vendor/p5.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/estilo-juego.css">
+    <link rel="stylesheet" href="css/escena-comun.css">
+    <link rel="stylesheet" href="css/escena.css">
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <script src="js/estadisticas.js" data-sim="sim-magnetismo"></script>
+    <!-- Sello simulaciencia.es: en escritorio, js/escena.js lo gira en vertical a la derecha de la escena; en móvil queda abajo -->
+    <script src="js/sello.js" data-contenedor="main.simulation-panel" data-esquina="br" data-margen-derecho="14"></script>
+</head>
+<body class="modo-imanes">
+    <!-- Tema guardado, antes de pintar: Pizarra (oscuro) por defecto; ?tema=simulaciencia|claro|oscuro|contraste manda -->
+    <script>(function(){var t=null;try{t=localStorage.getItem('sim-magnetismo-tema');}catch(e){}var q={simulaciencia:'marca',marca:'marca',claro:'light',contraste:'contrast',oscuro:'dark'}[new URLSearchParams(location.search).get('tema')];if(q)t=q;var c=document.body.classList;if(t==='marca')c.add('theme-light','theme-marca');else if(t==='light'||t==='contrast')c.add('theme-'+t);})();</script>
+
+    <!-- ── CABECERA COMÚN ─────────────────────────────────────── -->
+    <header class="barra-sup">
+        <div class="marca-sim">
+            <svg class="header-icon-svg" width="42" height="42" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="1.2" y="1.2" width="37.6" height="37.6" rx="11" fill="#2a2724" stroke="#071a2b" stroke-width="2.4"/>
+                <path d="M8 20C8 5 32 5 32 20M8 20C8 35 32 35 32 20" stroke="#c3a6ff" stroke-width="1.8" fill="none"/>
+                <rect x="9" y="16" width="11" height="8" rx="1.5" fill="#3f72c0"/>
+                <rect x="20" y="16" width="11" height="8" rx="1.5" fill="#e2513f"/>
+                <rect x="9" y="16" width="22" height="8" rx="1.5" fill="none" stroke="#071a2b" stroke-width="1.4"/>
+            </svg>
+            <h1>Magnetismo</h1>
+        </div>
+        <div class="carril modos" role="tablist" aria-label="Modo">
+            <button type="button" class="carril-btn" data-modo="imanes" role="tab" aria-selected="true">Imanes</button>
+            <button type="button" class="carril-btn" data-modo="corriente" role="tab" aria-selected="false"><span class="solo-ancho">La corriente imanta</span><span class="solo-movil">Corriente</span></button>
+            <button type="button" class="carril-btn" data-modo="cargas" role="tab" aria-selected="false"><span class="solo-ancho">Cargas en movimiento</span><span class="solo-movil">Cargas</span></button>
+            <button type="button" class="carril-btn" data-modo="induccion" role="tab" aria-selected="false">Inducción</button>
+        </div>
+        <div class="botones-sup">
+            <button id="btn-enlace" type="button" class="boton-suelto boton-redondo" aria-expanded="false" title="Copia un enlace que abre la simulación tal como está ahora" aria-label="Enlace para clase"><span aria-hidden="true">🔗</span></button>
+            <button id="btn-ayuda" type="button" class="boton-suelto boton-redondo" aria-expanded="false" aria-controls="panel-ayuda" title="Cómo leer la escena" aria-label="Cómo leer la escena">?</button>
+            <button id="btn-retos" type="button" class="boton-suelto boton-retos" aria-expanded="false" aria-controls="panel-retos"><span aria-hidden="true">★</span> <span class="btn-retos-txt">Retos</span></button>
+            <button id="theme-btn" class="theme-btn" title="Ajustes" aria-label="Ajustes" aria-expanded="false">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58
+                    c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96
+                    c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84
+                    c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33
+                    c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58
+                    C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61
+                    l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94
+                    l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54
+                    c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32
+                    c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z
+                    M12,15.6c-1.98,0-3.6-1.62-3.6-3.6s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/>
+                </svg>
+            </button>
+            <div id="theme-panel" class="theme-panel" aria-hidden="true">
+                <label class="check-row" for="check-pantalla">
+                    <input type="checkbox" id="check-pantalla">
+                    <span>Pantalla completa</span>
+                </label>
+                <label class="check-row" for="check-formulas">
+                    <input type="checkbox" id="check-formulas">
+                    <span>Sin fórmulas (para 3.º de ESO)</span>
+                </label>
+                <p class="theme-panel-title">Tema visual</p>
+                <div class="theme-options">
+                    <button class="theme-opt" data-theme="marca">
+                        <span class="theme-swatch marca-swatch"></span>SimulaCiencia
+                    </button>
+                    <button class="theme-opt active" data-theme="dark">
+                        <span class="theme-swatch dark-swatch"></span>Oscuro
+                    </button>
+                    <button class="theme-opt" data-theme="light">
+                        <span class="theme-swatch light-swatch"></span>Claro
+                    </button>
+                    <button class="theme-opt" data-theme="contrast">
+                        <span class="theme-swatch contrast-swatch"></span>Alto contraste
+                    </button>
+                </div>
+            </div>
+            <button id="btn-pantalla" type="button" class="boton-suelto boton-redondo" title="Pantalla completa" aria-label="Pantalla completa"><span aria-hidden="true">⛶</span></button>
+        </div>
+    </header>
+
+    <!-- ── FILA DE CONTEXTO: situación · frase · reiniciar ── -->
+    <div class="barra-sus">
+        <span class="barra-sus-label solo-imanes" id="lab-sit-i">Imanes</span>
+        <div class="carril opciones solo-imanes" role="radiogroup" aria-labelledby="lab-sit-i">
+            <button type="button" class="carril-btn" data-sit-i="uno" role="radio" aria-checked="true">Uno</button>
+            <button type="button" class="carril-btn" data-sit-i="atraen" role="radio" aria-checked="false">Dos que se atraen</button>
+            <button type="button" class="carril-btn" data-sit-i="repelen" role="radio" aria-checked="false">Dos que se repelen</button>
+            <button type="button" class="carril-btn" data-sit-i="escondido" role="radio" aria-checked="false">Escondido</button>
+        </div>
+        <span class="barra-sus-label solo-corriente" id="lab-sit-c">Conductor</span>
+        <div class="carril opciones solo-corriente" role="radiogroup" aria-labelledby="lab-sit-c">
+            <button type="button" class="carril-btn" data-sit-c="hilo" role="radio" aria-checked="true">Un hilo</button>
+            <button type="button" class="carril-btn" data-sit-c="dos" role="radio" aria-checked="false">Dos hilos</button>
+            <button type="button" class="carril-btn" data-sit-c="espira" role="radio" aria-checked="false">Espira</button>
+            <button type="button" class="carril-btn" data-sit-c="bobina" role="radio" aria-checked="false">Bobina</button>
+        </div>
+        <span class="barra-sus-label solo-cargas" id="lab-sit-ca">Aparato</span>
+        <div class="carril opciones solo-cargas" role="radiogroup" aria-labelledby="lab-sit-ca">
+            <button type="button" class="carril-btn" data-sit-ca="tubo" role="radio" aria-checked="true">Tubo de haz</button>
+            <button type="button" class="carril-btn" data-sit-ca="espectro" role="radio" aria-checked="false">Espectrómetro</button>
+            <button type="button" class="carril-btn" data-sit-ca="selector" role="radio" aria-checked="false"><span class="solo-ancho">Selector de velocidades</span><span class="solo-movil">Selector</span></button>
+        </div>
+        <span class="barra-sus-label solo-induccion" id="lab-sit-in">Experimento</span>
+        <div class="carril opciones solo-induccion" role="radiogroup" aria-labelledby="lab-sit-in">
+            <button type="button" class="carril-btn" data-sit-in="iman" role="radio" aria-checked="true">Imán y bobina</button>
+            <button type="button" class="carril-btn" data-sit-in="dos" role="radio" aria-checked="false">Dos bobinas</button>
+            <button type="button" class="carril-btn" data-sit-in="gen" role="radio" aria-checked="false">Generador</button>
+        </div>
+        <p id="frase" class="sus-info"></p>
+        <div class="acciones-sim">
+            <button id="btn-reiniciar" type="button" class="boton-suelto" aria-keyshortcuts="R" title="Volver al principio (R)" aria-label="Reiniciar"><span aria-hidden="true">↺</span><span class="solo-ancho"> Reiniciar</span></button>
+            <button type="button" class="boton-suelto boton-redondo solo-movil-b" data-reenvia="btn-ayuda" aria-label="Cómo leer la escena">?</button>
+            <button type="button" class="boton-suelto boton-redondo solo-movil-b boton-retos" data-reenvia="btn-retos" aria-label="Retos"><span aria-hidden="true">★</span></button>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <main class="simulation-panel">
+            <div id="escena" class="escena">
+                <div id="canvas-container"></div>
+                <div id="hueco-tiempo-inicial"></div>
+
+                <!-- Mandos de «Imanes» -->
+                <div id="mandos-imanes" class="mandos-lienzo mandos-pf solo-imanes">
+                    <div class="bloque-principal">
+                        <div class="fila-slider"><label for="sl-giro">Giro del imán</label><span class="valor-slider" id="val-giro">0°</span></div>
+                        <input type="range" id="sl-giro" min="0" max="359" step="1" value="0">
+                        <div class="chips-ej" role="group" aria-label="Forma del imán">
+                            <button type="button" class="chip-ej" data-forma="barra">Barra<small>recto</small></button>
+                            <button type="button" class="chip-ej" data-forma="herradura">Herradura<small>en U</small></button>
+                            <button type="button" class="chip-ej" data-forma="nevera">De nevera<small>plano</small></button>
+                            <button type="button" class="chip-ej" data-forma="tierra">La Tierra<small>planeta</small></button>
+                        </div>
+                    </div>
+                    <div class="bloque-botones">
+                        <button type="button" id="btn-partir" class="boton-suelto boton-accion" aria-keyshortcuts="P">✂ Partir el imán</button>
+                        <p class="nota-mando" id="nota-partir">¿qué polos tendrá<br>cada trozo?</p>
+                    </div>
+                    <div class="bloque-sw">
+                        <button type="button" id="sw-lim" class="interruptor" role="switch" aria-checked="true"><span class="pista-sw" aria-hidden="true"></span>Limaduras</button>
+                        <button type="button" id="sw-bru" class="interruptor" role="switch" aria-checked="false"><span class="pista-sw" aria-hidden="true"></span>Brújulas</button>
+                        <button type="button" id="sw-lin" class="interruptor" role="switch" aria-checked="false"><span class="pista-sw" aria-hidden="true"></span>Líneas de campo</button>
+                    </div>
+                </div>
+
+                <!-- Mandos de «La corriente imanta» -->
+                <div id="mandos-corriente" class="mandos-lienzo mandos-pf solo-corriente">
+                    <div class="bloque-principal">
+                        <div class="fila-slider"><label for="sl-I">Intensidad de corriente</label><span class="valor-slider" id="val-I">6,0 A</span></div>
+                        <input type="range" id="sl-I" min="0" max="20" step="0.5" value="6">
+                        <div class="chips-ej" role="group" aria-label="Ejemplos">
+                            <button type="button" class="chip-ej" data-ci="0">Abierto<small>0 A</small></button>
+                            <button type="button" class="chip-ej" data-ci="1">Pila<small>1 A</small></button>
+                            <button type="button" class="chip-ej" data-ci="6">Fuente<small>6 A</small></button>
+                            <button type="button" class="chip-ej aviso" data-ci="20" title="20 A: el hilo se calienta; se conecta solo un momento">Alta<small>20 A</small></button>
+                        </div>
+                    </div>
+                    <div class="bloque-botones">
+                        <button type="button" id="btn-invertir" class="boton-suelto boton-accion" aria-keyshortcuts="I">⇅ Invertir corriente</button>
+                        <button type="button" id="btn-golpes" class="boton-suelto" aria-keyshortcuts="G" title="En el laboratorio, las limaduras solo se ordenan si se dan golpecitos a la cartulina (G)">✊ Dar golpecitos</button>
+                    </div>
+                    <div class="bloque-sw">
+                        <button type="button" id="sw-lim-c" class="interruptor" role="switch" aria-checked="true"><span class="pista-sw" aria-hidden="true"></span>Limaduras</button>
+                        <button type="button" id="sw-tierra" class="interruptor" role="switch" aria-checked="true" title="Apagado: sin campo terrestre, como en el libro"><span class="pista-sw" aria-hidden="true"></span>Campo terrestre</button>
+                        <button type="button" id="sw-lin-c" class="interruptor" role="switch" aria-checked="false"><span class="pista-sw" aria-hidden="true"></span>Líneas de campo</button>
+                    </div>
+                </div>
+
+                <!-- Mandos de «Cargas en movimiento» -->
+                <div id="mandos-cargas" class="mandos-lienzo mandos-pf solo-cargas">
+                    <div class="bloque-principal">
+                        <div class="fila-slider"><label for="sl-B" id="lab-B">Campo magnético B</label><span class="valor-slider" id="val-B">1,00 mT</span></div>
+                        <input type="range" id="sl-B" min="0.5" max="2" step="0.05" value="1">
+                        <div class="chips-ej" id="chips-B" role="group" aria-label="Ejemplos"></div>
+                    </div>
+                    <div class="bloque-botones">
+                        <div class="mini" data-sits="tubo selector">
+                            <div class="fila-slider"><label for="sl-U" id="lab-U">Tensión del cañón</label><span class="valor-slider" id="val-U">200 V</span></div>
+                            <input type="range" id="sl-U" min="100" max="300" step="5" value="200">
+                        </div>
+                        <div class="rejilla-ion" role="radiogroup" aria-label="Iones" data-sits="espectro">
+                            <button type="button" class="chip-ej" data-ion="natural" role="radio" aria-checked="true"><span class="punto" style="--c:#ff8a5c"></span>Neón natural</button>
+                            <button type="button" class="chip-ej" data-ion="ne20" role="radio" aria-checked="false"><span class="punto" style="--c:#ff8a5c"></span>²⁰Ne⁺</button>
+                            <button type="button" class="chip-ej" data-ion="ne22" role="radio" aria-checked="false"><span class="punto" style="--c:#ffd84a"></span>²²Ne⁺</button>
+                            <button type="button" class="chip-ej" data-ion="f19" role="radio" aria-checked="false"><span class="punto" style="--c:#7ee0ff"></span>¹⁹F⁻</button>
+                        </div>
+                        <button type="button" id="btn-inv-ca" class="boton-suelto" aria-keyshortcuts="I">⇅ Invertir el campo</button>
+                    </div>
+                    <div class="bloque-sw">
+                        <div class="hueco-tiempo"></div>
+                        <button type="button" id="sw-canon" class="interruptor" role="switch" aria-checked="true" data-sits="tubo"><span class="pista-sw" aria-hidden="true"></span>Cañón de electrones</button>
+                        <button type="button" id="sw-flechas" class="interruptor" role="switch" aria-checked="true"><span class="pista-sw" aria-hidden="true"></span>Flechas v y F</button>
+                    </div>
+                </div>
+
+                <!-- Mandos de «Inducción» -->
+                <div id="mandos-induccion" class="mandos-lienzo mandos-pf solo-induccion">
+                    <div class="bloque-principal" data-sits="iman">
+                        <div class="fila-slider"><label for="sl-v">Velocidad del imán</label><span class="valor-slider" id="val-v">0,30 m/s</span></div>
+                        <input type="range" id="sl-v" min="0" max="1" step="0.05" value="0.3">
+                        <div class="chips-ej" role="group" aria-label="Ejemplos">
+                            <button type="button" class="chip-ej" data-v="0.1">Despacio<small>0,10 m/s</small></button>
+                            <button type="button" class="chip-ej" data-v="0.3">Normal<small>0,30 m/s</small></button>
+                            <button type="button" class="chip-ej" data-v="0.8">Rápido<small>0,80 m/s</small></button>
+                            <button type="button" class="chip-ej" data-v="0">Parado<small>0 m/s</small></button>
+                        </div>
+                    </div>
+                    <div class="bloque-principal" data-sits="dos">
+                        <div class="fila-slider"><label for="sl-N2">Espiras de la 2.ª bobina</label><span class="valor-slider" id="val-N2">200</span></div>
+                        <input type="range" id="sl-N2" min="50" max="400" step="10" value="200">
+                        <div class="chips-ej" role="group" aria-label="Ejemplos">
+                            <button type="button" class="chip-ej" data-n2="50">50<small>espiras</small></button>
+                            <button type="button" class="chip-ej" data-n2="100">100<small>espiras</small></button>
+                            <button type="button" class="chip-ej" data-n2="200">200<small>las mismas</small></button>
+                            <button type="button" class="chip-ej" data-n2="400">400<small>espiras</small></button>
+                        </div>
+                    </div>
+                    <div class="bloque-principal" data-sits="gen">
+                        <div class="fila-slider"><label for="sl-f">Vueltas por segundo</label><span class="valor-slider" id="val-f">1,0</span></div>
+                        <input type="range" id="sl-f" min="0" max="3.5" step="0.05" value="1">
+                        <div class="chips-ej" role="group" aria-label="Ejemplos">
+                            <button type="button" class="chip-ej" data-f="0">Parado<small>0</small></button>
+                            <button type="button" class="chip-ej" data-f="0.8">Despacio<small>0,8</small></button>
+                            <button type="button" class="chip-ej" data-f="1.5">Normal<small>1,5</small></button>
+                            <button type="button" class="chip-ej aviso" data-f="3.2">Rápido<small>3,2</small></button>
+                        </div>
+                    </div>
+                    <div class="bloque-botones">
+                        <button type="button" id="btn-meter" class="boton-suelto boton-accion" aria-keyshortcuts="M" data-sits="iman">▶ Meter el imán</button>
+                        <div class="carril mini-carril" role="radiogroup" aria-label="Qué se mueve" data-sits="iman">
+                            <button type="button" class="carril-btn" data-mueve="iman" role="radio" aria-checked="true">Mover el imán</button>
+                            <button type="button" class="carril-btn" data-mueve="bobina" role="radio" aria-checked="false">la bobina</button>
+                        </div>
+                        <button type="button" id="btn-cerrar" class="boton-suelto boton-accion" aria-keyshortcuts="C" data-sits="dos">⏻ Cerrar el interruptor</button>
+                        <div class="carril mini-carril" role="radiogroup" aria-label="Alimentación" data-sits="dos">
+                            <button type="button" class="carril-btn" data-alim="pila" role="radio" aria-checked="true">Pila</button>
+                            <button type="button" class="carril-btn" data-alim="alterna" role="radio" aria-checked="false">Alterna lenta</button>
+                        </div>
+                        <button type="button" id="btn-bombilla" class="boton-suelto boton-accion" data-sits="gen">💡 Cambiar la bombilla</button>
+                        <p class="nota-mando" data-sits="gen" id="nota-gen">cuanto más luce,<br>más cuesta girar</p>
+                    </div>
+                    <div class="bloque-sw">
+                        <div class="hueco-tiempo"></div>
+                        <button type="button" id="sw-lin-i" class="interruptor" role="switch" aria-checked="true"><span class="pista-sw" aria-hidden="true"></span>Líneas de campo</button>
+                        <button type="button" id="sw-polos" class="interruptor" role="switch" aria-checked="false" data-sits="iman dos"><span class="pista-sw" aria-hidden="true"></span>Polos de la bobina</button>
+                        <button type="button" id="sw-conectada" class="interruptor" role="switch" aria-checked="true" data-sits="gen"><span class="pista-sw" aria-hidden="true"></span>Bombilla conectada</button>
+                    </div>
+                </div>
+
+                <!-- Ampliar la gráfica sobre la escena (y ✕ para volver; también Esc) -->
+                <button type="button" id="zoom-g1" class="boton-zoom" aria-pressed="false" aria-label="Ampliar la gráfica" title="Ampliar">⤢</button>
+                <button type="button" id="zoom-cerrar" class="boton-zoom boton-zoom-cerrar" aria-label="Volver a la escena" title="Volver a la escena (Esc)" hidden>✕</button>
+            </div>
+            <div id="anuncio" class="sr-only" aria-live="polite"></div>
+        </main>
+    </div>
+
+    <!-- ── CÓMO LEER LA ESCENA (?) ── -->
+    <div id="panel-ayuda" class="panel-flotante panel-ayuda" hidden>
+        <div class="panel-cab"><h2>Cómo leer la escena</h2><button type="button" class="boton-cerrar" data-cerrar="panel-ayuda" aria-label="Cerrar">✕</button></div>
+        <p data-i18n="ayuda-intro">Todo pasa en una <strong>mesa de física vista desde arriba</strong>. El campo magnético no se ve: lo delatan las <strong>limaduras de hierro</strong>, que se ordenan como agujas diminutas, y las <strong>brújulas</strong>, cuya punta roja (su polo N) señala hacia dónde va el campo.</p>
+        <ul class="key-ideas">
+            <li data-i18n="ayuda-1"><strong>Colores:</strong> N en rojo y S en azul, siempre con su letra; no son cargas + y −. Líneas de campo en morado, corriente en ámbar y fuerzas en amarillo.</li>
+            <li data-i18n="ayuda-2"><strong>Limaduras:</strong> muy juntas, campo fuerte; separadas, débil. Marcan la dirección del campo, pero no su sentido: eso lo dice la punta roja. Al soltar un imán se recolocan, como cuando se da un golpecito a la cartulina.</li>
+            <li data-i18n="ayuda-3"><strong>Líneas de campo:</strong> son cerradas. Salen del N, entran por el S y siguen por dentro del imán de S a N (trazo discontinuo). No empiezan ni acaban en ningún sitio. Entre dos líneas también hay campo.</li>
+            <li data-i18n="ayuda-4"><strong>Imanes diminutos:</strong> el modelo de la lupa son <em>dominios</em>, zonas con muchísimos átomos con su imán alineado, no átomos sueltos. Al partir un imán no se separan polos: no existen polos N o S sueltos.</li>
+            <li data-i18n="ayuda-5"><strong>La Tierra:</strong> la barra es un modelo. El núcleo está demasiado caliente para ser un imán: el campo lo crean corrientes eléctricas en su hierro líquido. Junto al norte geográfico hay un polo S magnético; por eso allí apunta la punta roja.</li>
+            <li data-i18n="ayuda-6"><strong>La corriente imanta:</strong> ⊙ es corriente que sube hacia ti; ⊗, que baja hacia la mesa. Es el sentido convencional: los electrones van al revés. El campo rodea el hilo; la flecha circular indica su sentido, no un movimiento. En el laboratorio el cable sube un metro antes de doblarse para que su campo no estorbe; aquí se dibuja más corto.</li>
+            <li data-i18n="ayuda-7"><strong>Regla de la mano derecha:</strong> pulgar en el sentido de la corriente; los dedos se curvan en el sentido del campo. Compruébalo con la brújula grande, que se arrastra alrededor del hilo.</li>
+            <li data-i18n="ayuda-8"><strong>Cargas en movimiento:</strong> el campo B sale de la mesa (⊙) salvo que lo inviertas. La fuerza magnética (amarilla) es siempre perpendicular a la velocidad (blanca): curva la trayectoria pero no cambia la rapidez. Una carga quieta no nota ninguna fuerza magnética.</li>
+            <li data-i18n="ayuda-9"><strong>Inducción:</strong> el galvanómetro, con el cero en medio, mide la corriente en mA; la fem ε va en el panel y en la gráfica, y el flujo magnético Φ en webers (Wb). Que la aguja vaya a un lado o al otro depende de cómo conectes los cables: lo importante es que al sacar el imán va al revés que al meterlo.</li>
+        </ul>
+        <div class="card piensa">
+            <h3>Piensa y comprueba</h3>
+            <details><summary>¿Hay algún punto donde la brújula no sepa adónde apuntar?</summary><p>Sí: donde el campo de un polo anula al de otro. Con dos imanes que se repelen está justo en medio de los dos N; la aguja se queda donde estaba.</p></details>
+            <details><summary>Si partes otra vez un trozo, ¿qué polos tiene?</summary><p>Otra vez un N y un S. Se puede partir hasta llegar a los dominios, y aun así cada dominio tiene su N y su S.</p></details>
+            <details><summary>¿Dónde empieza una línea de campo magnético?</summary><p>En ningún sitio: son cerradas. Fuera del imán van del N al S, y por dentro, del S al N.</p></details>
+            <details><summary>¿Atrae un imán unos trocitos de papel?</summary><p>No. Un globo frotado sí, pero eso es atracción eléctrica. Un imán solo atrae hierro, níquel, cobalto y sus aleaciones, como el acero.</p></details>
+            <details><summary>El polo norte de la Tierra, ¿es N o S magnético?</summary><p>Es un polo S magnético: atrae el N de la aguja (la punta roja). Se llama «norte» por el lugar, no por el polo.</p></details>
+            <details><summary>Si inviertes la corriente, ¿hacia dónde apuntan las brújulas?</summary><p>Las cercanas giran media vuelta: el campo rodea el hilo en el otro sentido. Las lejanas siguen casi al norte, porque allí gana el campo de la Tierra.</p></details>
+            <details><summary>¿A qué distancia empatan el hilo y la Tierra?</summary><p>Con 6 A, a unos 4,6 cm: μ₀ · 6 / (2π · r) = 26 µT. Al norte o al sur del hilo, la aguja marca 45°.</p></details>
+            <details><summary>Sin corriente, ¿adónde miran las brújulas?</summary><p>Todas al norte: la fuente marca tensión, pero sin corriente no hay campo. Sin campo terrestre, se quedan donde estaban.</p></details>
+            <details><summary>¿Por qué el haz de electrones no se acelera?</summary><p>La fuerza magnética es perpendicular a la velocidad: cambia la dirección, no la rapidez. Mira el velocímetro: no se mueve.</p></details>
+            <details><summary>¿Qué ion cae más lejos en el espectrómetro?</summary><p>El más pesado (con la misma carga): r = m · v / (q · B). El neón-22 cae algo más lejos que el neón-20, y el flúor-19⁻ se curva hacia el otro lado.</p></details>
+            <details><summary>Si el imán se queda quieto dentro de la bobina, ¿cuánto marca el aparato?</summary><p>Cero. Hay mucho campo dentro, pero el flujo no cambia: solo hay corriente mientras cambia.</p></details>
+            <details><summary>¿Y si mueves la bobina y no el imán?</summary><p>Lo mismo: lo que cuenta es que el flujo cambie, no quién se mueva.</p></details>
+            <details><summary>¿Qué polo hace la bobina al salir el imán?</summary><p>Un S frente al N que se va: lo atrae y frena su salida. La bobina siempre se opone al cambio de flujo (ley de Lenz): al entrar lo repele y al salir lo atrae.</p></details>
+            <details><summary>Con pila, ¿cuándo se mueve la aguja de la segunda bobina?</summary><p>Solo al cerrar y al abrir el interruptor, que es cuando la corriente de la primera cambia. Con corriente continua y fija, un transformador no da nada.</p></details>
+        </div>
+        <div class="card piensa">
+            <h3>Ideas que conviene revisar</h3>
+            <ul class="key-ideas">
+                <li data-i18n="idea-1"><strong>«Si parto un imán, separo el N del S».</strong> No: cada trozo sale con los dos polos.</li>
+                <li data-i18n="idea-2"><strong>«Un imán atrae cualquier metal».</strong> Solo el hierro, el níquel, el cobalto y sus aleaciones. Cobre y aluminio, no.</li>
+                <li data-i18n="idea-3"><strong>«N y S son como + y −».</strong> No son cargas: no hay polos sueltos y un imán no atrae papelitos.</li>
+                <li data-i18n="idea-4"><strong>«La brújula va hacia el polo».</strong> La caja no se mueve: la aguja solo gira hasta alinearse con el campo.</li>
+                <li data-i18n="idea-5"><strong>«Basta con conectar el hilo para que haya campo».</strong> Con el interruptor abierto hay tensión pero no corriente, y no hay campo.</li>
+                <li data-i18n="idea-6"><strong>«La fuerza magnética acelera la carga».</strong> La curva, pero no cambia su rapidez.</li>
+                <li data-i18n="idea-7"><strong>«Un imán dentro de una bobina da corriente».</strong> Solo mientras el flujo cambia.</li>
+                <li data-i18n="idea-8"><strong>«La corriente inducida sale de la nada».</strong> La energía sale de lo que empujas o giras: con la bombilla encendida cuesta más girar.</li>
+            </ul>
+        </div>
+        <p class="nota fuente-datos" data-i18n="ayuda-fuente"><strong>Datos:</strong> μ₀ = 4π · 10⁻⁷ T·m/A; e = 1,602 · 10⁻¹⁹ C; mₑ = 9,109 · 10⁻³¹ kg; masas de los iones de la tabla AME2020. Campo terrestre horizontal en Madrid: unos 26 µT (modelo IGRF). Tubo de haz filiforme: con 200 V y 1,0 mT, r = 4,8 cm. Neón natural: 90,5 % de neón-20 y 9,3 % de neón-22 (Aston, 1919). Ørsted publicó su experimento en 1820 y Faraday el suyo en 1831. Las limaduras de la mesa están calculadas con un modelo de polos repartidos por las caras de cada imán; los imanes de nevera tienen franjas de 1,5 mm, aquí más anchas.</p>
+    </div>
+
+    <!-- ── RETOS (ocultos por defecto) ──────────────────── -->
+    <aside id="panel-retos" class="panel-retos" hidden aria-labelledby="titulo-retos">
+        <div class="panel-cab"><h2 id="titulo-retos">Retos <small id="retos-modo" class="retos-modo"></small></h2><button type="button" class="boton-cerrar" data-cerrar="panel-retos" aria-label="Cerrar">✕</button></div>
+        <ol id="lista-retos" class="lista-retos"></ol>
+        <p class="nota">Se guardan en este navegador, sin enviar nada a ningún sitio.</p>
+        <div class="retos-botones">
+            <button type="button" id="btn-borrar" class="boton-suelto boton-peligro">↺ Borrar lo conseguido</button>
+        </div>
+        <div id="confirmar-borrar" class="confirmar" hidden>
+            <p>¿Borrar los retos conseguidos en este navegador?</p>
+            <div class="retos-botones">
+                <button type="button" id="btn-borrar-si" class="boton-suelto boton-peligro">Sí, borrar</button>
+                <button type="button" id="btn-borrar-no" class="boton-suelto">Cancelar</button>
+            </div>
+        </div>
+    </aside>
+
+    <script src="js/escena-comun.js"></script>
+    <script src="js/arranque-comun.js"></script>
+    <script src="js/dibujo-comun.js"></script>
+    <script src="js/parametros.js"></script>
+    <script src="js/retos-comun.js"></script>
+    <script src="js/retos.js"></script>
+    <script src="js/fisica.js"></script>
+    <script src="js/dibujo.js"></script>
+    <script src="js/escena.js"></script>
+    <script src="js/m-imanes.js"></script>
+    <script src="js/m-corriente.js"></script>
+    <script src="js/m-cargas.js"></script>
+    <script src="js/m-induccion.js"></script>
+</body>
+</html>
