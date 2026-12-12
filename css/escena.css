@@ -81,7 +81,7 @@ body .barra-sus .sus-info em { font-style: normal; font-size: .95rem; color: var
 .mandos-pf .carril.medida { height: calc(var(--u) * 40); width: 100%; margin-bottom: calc(var(--u) * 4); }
 .mandos-pf .carril.medida .carril-btn { flex: 1 1 auto; justify-content: center; font-size: calc(var(--u) * 15); padding: 0 calc(var(--u) * 7); white-space: nowrap; min-width: 0; }
 .mandos-pf .mini .fila-slider label { font-size: calc(var(--u) * var(--l15-5)) !important; }
-.mandos-pf .mini .valor-slider { font-size: calc(var(--u) * 17) !important; }
+.mandos-pf .mini .valor-slider { font-size: calc(var(--u) * 17) !important; margin-left: calc(var(--u) * 8); white-space: nowrap; }
 .mandos-pf .mini input[type="range"] { margin-top: calc(var(--u) * 5); }
 /* Barra de tiempo dentro de los mandos (Cargas e Inducción) */
 .mandos-pf .hueco-tiempo { display: flex; margin-bottom: calc(var(--u) * 4); }

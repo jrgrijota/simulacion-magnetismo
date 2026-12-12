@@ -103,6 +103,6 @@ function flujoBobina(x1, x2, xN, xS, N, a, q) {
 // Flujo por espira del secundario: Φ = k · I1, con k = 1,5 · 10⁻⁴ Wb/A (acoplamiento del núcleo).
 const TRAFO = { N1: 200, V: 6, R1: 4, tau: 0.15, k: 1.5e-4, R2: 50, fAlterna: 1 };
 // Generador: 500 espiras de 5 cm × 8 cm entre los polos de un imán de herradura de 0,20 T.
-// ε = N · B · A · ω · sen(ωt). Bombilla de 3,5 V y 0,3 A (unos 12 Ω); la bobina, 3 Ω.
-const GENERADOR = { N: 500, B: 0.2, A: 0.05 * 0.08, Rb: 12, Rg: 3, Vnom: 3.5, Vfunde: 4.6, roce: 0.004 };
+// ε = N · B · A · ω · sen(ωt). Bombilla de 3,5 V y 0,3 A (unos 12 Ω); la bobina, 3 Ω. Se funde si pasa de 4,4 V eficaces durante 1 s.
+const GENERADOR = { N: 500, B: 0.2, A: 0.05 * 0.08, Rb: 12, Rg: 3, Vnom: 3.5, Vfunde: 4.4, roce: 0.004 };
 const fem0 = (f) => GENERADOR.N * GENERADOR.B * GENERADOR.A * 2 * Math.PI * f;   // amplitud (V)

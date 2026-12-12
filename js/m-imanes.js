@@ -428,6 +428,7 @@
         if (I.sit === 'atraen' || I.sit === 'repelen') {
             const atr = I.sit === 'atraen', libre = !I.topes;
             if (I.nulo) return { k: 'nulo', tag: i18n.t('CAMPO CASI CERO'), col: CO.cam, tag2: i18n.t('dos que se repelen'), msg: i18n.t('En este punto el campo de un imán anula al del otro: la aguja no sabe adónde apuntar y se queda donde estaba. Las limaduras de aquí apenas se ordenan.'), eq: [i18n.t('Campo de uno + campo del otro ≈ 0'), i18n.t('Está en el centro, entre los dos N')] };
+            if (I.pegados) return { k: 'pegados', tag: i18n.t('¡CLAC!'), col: CO.cam, tag2: i18n.t('pegados'), msg: i18n.t('Un N frente a un S: se han pegado. Juntos se portan como un solo imán más largo, con un N en un extremo y un S en el otro: mira las limaduras.'), eq: [i18n.t('Polos distintos se atraen')] };
             return { k: I.sit + libre, tag: atr ? i18n.t('SE ATRAEN') : i18n.t('SE REPELEN'), col: CO.cam, tag2: I.pegados ? i18n.t('pegados') : libre ? i18n.t('sin topes') : i18n.t('sujetos con topes'),
                 msg: atr ? i18n.t('Un N frente a un S: se atraen. Las limaduras van de un imán al otro. Las flechas amarillas miden lo mismo en los dos: cada imán tira del otro con la misma fuerza.') : i18n.t('Dos N frente a frente: se repelen. Las limaduras se apartan del hueco y dejan un punto donde el campo es casi cero. Cada imán empuja al otro con la misma fuerza.'),
                 eq: [atr ? i18n.t('Polos distintos se atraen') : i18n.t('Polos iguales se repelen'), i18n.t('Más cerca, más fuerza (flechas más largas)')] };

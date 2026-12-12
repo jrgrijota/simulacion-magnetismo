@@ -77,7 +77,7 @@ function ponerSello(k, t, sub, seg = 4.5) {
 }
 const haySello = () => S.selloK && S.t < S.selloHasta;
 function dibujarSello(x, y) {
-    if (!haySello()) return;
+    if (!haySello() || LAY.movil) return;          // en el móvil lo dibuja hudMovil, a tamaño legible
     const k = Math.min(1, (S.selloHasta - S.t) / 0.4);
     x = Math.min(x, SW - anchoSello(S.selloTxt[0], S.selloTxt[1]) - 22);
     grupo({ op: k }, () => selloPapel(x, y, S.selloTxt[0], S.selloTxt[1], S.selloT0));
@@ -171,7 +171,8 @@ function ejes(x, y, w, h, o, G, caja) {
     forma(rej, { s: THEME.paperGrid, sw: 1 });
     const y0 = o.y0 <= 0 && o.y1 >= 0 ? Y(0) : B;
     forma(`M${L} ${y0}H${Rr}`, { s: THEME.ejePapel, sw: 1.8 });
-    if (!o.sinEtqX) for (let t = o.t0 || 0; t <= o.t1 + 1e-9; t += o.dt) if (t < o.t1 - 1e-9) T(X(t), B + (G ? 21 : 17), o.fmtX ? o.fmtX(t) : numEje(t), { fs: fsE, a: 'middle', c: THEME.paperInk, sys: true });
+    const limX = Rr - (o.ux ? anchoT(o.ux, { fs: fsE, w: 700, sys: true }) + 14 : 0);
+    if (!o.sinEtqX) for (let t = o.t0 || 0; t <= o.t1 + 1e-9; t += o.dt) if (t < o.t1 - 1e-9 && X(t) + anchoT(numEje(t), { fs: fsE, sys: true }) / 2 < limX) T(X(t), B + (G ? 21 : 17), o.fmtX ? o.fmtX(t) : numEje(t), { fs: fsE, a: 'middle', c: THEME.paperInk, sys: true });
     for (let v = o.y0; v <= o.y1 + 1e-9; v += o.dy) T(L - 7, Y(v) + (G ? 5 : 4), numEje(v), { fs: fsE, a: 'end', c: THEME.paperInk, sys: true });
     if (o.ux) T(Rr + 4, B + (G ? 21 : 17), o.ux, { fs: fsE, w: 700, a: 'end', c: THEME.paperInk, sys: true });
     return { X, Y };

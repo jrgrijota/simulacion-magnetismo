@@ -104,7 +104,7 @@ const ponerCapa = (cv, x, y, w, h, op = 1) => { const ctx = cx2(), a0 = ctx.glob
 
 // ═════════ RÓTULOS ═════════
 function llamada(x, y, t, col, an = 'start', op = 1) {
-    if (op <= 0.01) return 0;
+    if (op <= 0.01 || (typeof LAY !== 'undefined' && LAY && LAY.movil)) return 0;   // en el móvil no caben: lo dicen el panel y la frase
     const fs = 15 * KT, w = ancho(t, fs, 600) + 22 * KT, h = 28 * KT, x0 = an === 'middle' ? x - w / 2 : an === 'end' ? x - w : x;
     grupo({ op }, () => {
         forma(R(x0, y - h / 2, w, h, h / 2), { f: CO.pilBg, fo: 0.84, s: col, sw: 1.5 });
@@ -465,10 +465,10 @@ function haz(d, col = CO.haz, w = 3.2, op = 1) {
 }
 // Velocímetro fijo (la fuerza magnética no cambia la rapidez)
 function velocimetro(x, y, txt, sub) {
-    sombra(R(x, y, 190, 64, 12), 5, 7, 8, 0.5);
-    rect_(x, y, 190, 64, 12, { f: '#141c22', s: '#9fb9cc', sw: 2 });
+    sombra(R(x, y, 230, 64, 12), 5, 7, 8, 0.5);
+    rect_(x, y, 230, 64, 12, { f: '#141c22', s: '#9fb9cc', sw: 2 });
     T(x + 14, y + 26, i18n.t('rapidez'), { fs: 15, w: 600, c: '#9fb9cc', sys: true });
-    T(x + 176, y + 27, txt, { fs: 19, w: 700, a: 'end', c: '#fff' });
+    T(x + 216, y + 27, txt, { fs: 19, w: 700, a: 'end', c: '#fff' });
     T(x + 14, y + 52, sub, { fs: 15, w: 600, c: CO.verde, sys: true });
 }
 

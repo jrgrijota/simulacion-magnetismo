@@ -137,8 +137,8 @@
             // escalera de medida (diámetro en cm)
             const x = P0.x; forma(`M${x - 3} ${P0.y - 8}V${P0.y - 12 * TB.px}M${x + 3} ${P0.y - 8}V${P0.y - 12 * TB.px}`, { s: '#bfe8ff', sw: 1, op: 0.35 });
             for (let dcm = 2; dcm <= 12; dcm += 2) { const y = P0.y - dcm * TB.px; forma(`M${x - 9} ${y}H${x + 9}`, { s: '#bfe8ff', sw: 2, op: 0.6 }); T(x + 14, y + 5, String(dcm), { fs: 15 * KT, w: 700, c: '#bfe8ff', op: 0.85, sys: true }); }
-            T(x + 14, P0.y - 12 * TB.px - 14, i18n.t('diámetro (cm)'), { fs: 15 * KT, w: 600, c: '#bfe8ff', op: 0.85, sys: true });
         });
+        T(P0.x - 14, P0.y - 12 * TB.px + 5, i18n.t('diámetro (cm)'), { fs: 15 * KT, w: 600, a: 'end', c: '#bfe8ff', sys: true });
         canon(P0.x, P0.y, 0, K.canon);
         if (K.canon) {
             const op = 0.85;
@@ -164,8 +164,8 @@
         }
         // velocímetro fijo y lecturas
         const v = vTubo();
-        if (K.canon) velocimetro(668, 28, cientifico(v, 1) + ' m/s', i18n.t('no cambia: F ⊥ v'));
-        else velocimetro(668, 28, '0 m/s', i18n.t('quieto: no hay fuerza'));
+        if (K.canon) velocimetro(628, 28, cientifico(v, 1) + ' m/s', i18n.t('no cambia: F ⊥ v'));
+        else velocimetro(628, 28, '0 m/s', i18n.t('quieto: no hay fuerza'));
         etiqueta(TB.cx + TB.rb + 50, TB.cy - TB.rb + 6, 'B = ' + f1(Bt(), 2) + ' mT', CO.B, 'middle', 16);
         etiqueta(P0.x - 66, P0.y + 54, 'U = ' + K.U.tubo + ' V', '#ffe08a', 'middle', 15);
         llamada(756, 150, i18n.t(sentido > 0 ? '⊙ B sale de la mesa' : '⊗ B entra en la mesa'), CO.B, 'middle');
@@ -210,7 +210,7 @@
         const xr = ES.xs + RANURA * ES.px, luz = S.t - K.ranuraT < 0.5;
         rect_(xr - 4, ES.yp - 2, 8, 16, 1, { f: '#05080b', s: luz ? CO.verde : '#7a8a99', sw: 1.6 });
         circ_(xr, ES.yp + 24, 7, { f: luz ? CO.verde : '#2a3a2e', s: INK, sw: 1.5 });
-        T(xr + 14, ES.yp + 29, i18n.t('detector a 19,0 cm'), { fs: 15 * KT, w: 600, c: '#cfe3f2', sys: true });
+        T(xr - 14, ES.yp + 29, i18n.t('detector a 19,0 cm'), { fs: 15 * KT, w: 600, a: 'end', c: '#cfe3f2', sys: true });
         // rendija de entrada y fuente de iones
         rect_(ES.xs - 6, ES.yp, 12, 12, 1, { f: '#05080b' });
         rect_(ES.xs - 44, ES.yp + 18, 88, 46, 8, { f: 'g:caja', s: INK, sw: 2 });
@@ -250,9 +250,9 @@
             const x = (SE.xa + SE.xb) / 2, y = SE.y;
             const FE = K.U.selector > 0 ? 36 : 0, FB = limita(36 * (sz() * vp * Bt()) / Math.max(1e-9, K.U.selector / SELECTOR.d), -60, 60) || 30 * sz();
             disco(x, y, 6, '#fff', 0.9, INK, 1.5);
-            if (FE) { flechaF(x - 6, y, Math.PI / 2, FE); T(x - 14, y + FE + 22, i18n.t('F eléctrica'), { fs: 15 * KT, w: 700, a: 'end', c: CO.F }); }
+            if (FE) { flechaF(x - 6, y, Math.PI / 2, FE); etiqueta(x - 80, y + 20, i18n.t('F eléctrica'), CO.F, 'middle', 15); }
             flechaF(x + 6, y, FB > 0 ? -Math.PI / 2 : Math.PI / 2, Math.abs(FB));
-            T(x + 14, y + (FB > 0 ? -Math.abs(FB) - 12 : Math.abs(FB) + 22), i18n.t('F magnética'), { fs: 15 * KT, w: 700, c: CO.F });
+            etiqueta(x + 86, y + (FB > 0 ? -20 : 20), i18n.t('F magnética'), CO.F, 'middle', 15);
         }
         etiqueta(SE.xb - 70, 98, 'B = ' + f1(Bt(), 3) + ' T', CO.B, 'middle', 16);
         etiqueta(SE.xa + 70, 98, 'E = ' + miles(K.U.selector / SELECTOR.d) + ' V/m', '#ffb35c', 'middle', 16);
@@ -301,7 +301,9 @@
     // ── Gráficas ──
     function grafica() {
         if (K.sit === 'tubo') {
-            const pts = [], rmax = (TB.rb - 36) / TB.px / 2 + 0.6;
+            const pts = []; let rmax = 1;
+            for (let r = 1; r < 200; r += 0.5) { if (Math.hypot(6, TB.rb - 36 - r) + r < TB.rb - 4) rmax = r; else break; }
+            rmax /= TB.px;
             for (let b = 0.45; b <= 2.0001; b += 0.02) { const r = radioGiro(FIS.me, vTubo(), FIS.e, b / 1000) * 100; if (r <= 13) pts.push([b, r]); }
             return { tit: i18n.t('Radio del círculo y campo'), ud: 'r (cm)', ux: 'B (mT)', t0: 0, t1: 2, dt: 0.5, y0: 0, y1: 12, dy: 2,
                 series: [{ pts: [[0, rmax], [2, rmax]], c: THEME.gRoja, lab: i18n.t('cabe hasta aquí'), disc: true }, { pts, c: THEME.gSerie, lab: K.U.tubo + ' V', punto: K.canon ? [Bt(), rTubo() * 100] : null, etq: 'r = ' + f1(rTubo() * 100, 1) + ' cm' }], cursor: Bt() };
@@ -338,8 +340,8 @@
         $('chips-B').innerHTML = c.chips.map(([v, a, b]) => `<button type="button" class="chip-ej" data-b="${v}">${a ? i18n.t(a) + '<small>' + b + '</small>' : b}</button>`).join('');
         $('chips-B').querySelectorAll('[data-b]').forEach(b => b.addEventListener('click', () => { fijarB(+b.dataset.b); actualizarUI(); }));
         const u = $('sl-U');
-        if (K.sit === 'tubo') { u.min = 100; u.max = 300; u.step = 5; $('lab-U').textContent = i18n.t('Tensión del cañón'); }
-        else { u.min = 0; u.max = 1000; u.step = 10; $('lab-U').textContent = i18n.t('Tensión entre placas'); }
+        if (K.sit === 'tubo') { u.min = 100; u.max = 300; u.step = 5; $('lab-U').textContent = i18n.t('Tensión U'); }
+        else { u.min = 0; u.max = 1000; u.step = 10; $('lab-U').textContent = i18n.t('Tensión placas'); }
     }
     function fijarB(v) { const c = CFG[K.sit]; K.B[K.sit] = limita(Math.round(v / c.step) * c.step, c.min, c.max); limpiar(); }
     function limpiar() { if (K.sit !== 'tubo') { K.pasan = 0; K.pasaron = []; K.entran = []; } }
