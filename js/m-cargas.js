@@ -103,6 +103,7 @@
                 const ay = dentro ? FIS.e * (K.U.selector / SELECTOR.d - sz() * p.v * Bt()) / io.m : 0;   // + hacia abajo en la pantalla
                 p.vy += ay * h; p.x += p.v * h * SE.pxm; p.y += p.vy * h * SE.pxm;
             }
+            (p.h = p.h || []).push([p.x, p.y]); if (p.h.length > 9) p.h.shift();
             if (p.x >= SE.xa && p.x <= SE.xb && Math.abs(p.y - SE.y) > GAP - 4) { p.fin = 'placa'; p.vida = 0.5; p.y = SE.y + Math.sign(p.y - SE.y) * (GAP - 4); vivos.push(p); continue; }
             if (p.x >= SE.xw) {
                 if (Math.abs(p.y - SE.y) < 5) { K.pasan++; K.pasaron.push(p.v); if (K.pasaron.length > 1200) K.pasaron.shift(); if (p.x < 860) { vivos.push(p); continue; } }
@@ -166,8 +167,9 @@
         const v = vTubo();
         if (K.canon) velocimetro(628, 28, cientifico(v, 1) + ' m/s', i18n.t('no cambia: F ⊥ v'));
         else velocimetro(628, 28, '0 m/s', i18n.t('quieto: no hay fuerza'));
-        etiqueta(TB.cx + TB.rb + 50, TB.cy - TB.rb + 6, 'B = ' + f1(Bt(), 2) + ' mT', CO.B, 'middle', 16);
-        etiqueta(P0.x - 66, P0.y + 54, 'U = ' + K.U.tubo + ' V', '#ffe08a', 'middle', 15);
+        etiqueta(TB.cx + TB.rb + 76, TB.cy - TB.rb + 6, i18n.t('bobinas') + ' · B = ' + f1(Bt(), 2) + ' mT', CO.B, 'middle', 15);
+        forma(`M${P0.x - 56} ${P0.y + 42}L${P0.x - 46} ${P0.y + 20}`, { s: '#ffe08a', sw: 1.6, op: 0.8 });
+        etiqueta(P0.x - 76, P0.y + 54, i18n.t('cañón') + ' · ' + K.U.tubo + ' V', '#ffe08a', 'middle', 15);
         llamada(756, 150, i18n.t(sentido > 0 ? '⊙ B sale de la mesa' : '⊗ B entra en la mesa'), CO.B, 'middle');
         if (K.canon && c.choca) llamada(756, 470, i18n.t(K.inv ? 'se curva hacia abajo: choca' : 'no cabe: choca con el vidrio'), '#ffb35c', 'middle');
         else if (K.canon) llamada(756, 470, 'r = ' + f1(rTubo() * 100, 1) + ' cm', CO.cam, 'middle');
@@ -197,7 +199,11 @@
             forma(`M${ES.xs} ${ES.yp}A${r} ${r} 0 0 ${l > 0 ? 1 : 0} ${cx + l * r} ${ES.yp}`, { s: IONES[k].col, sw: 1.2, op: 0.3, dash: [5, 6] });
         });
         // iones en vuelo
-        K.iones.forEach(io => { const col = IONES[io.k].col; circ_(io.x, io.y, 7, { f: col, op: 0.25 }); disco(io.x, io.y, 3.4, col, io.choca ? 0.5 : 1, INK, 1); });
+        K.iones.forEach(io => {
+            const col = IONES[io.k].col, r = radioIon(io.k) * ES.px, l = lado(io.k);
+            if (!io.choca) { let d = ''; for (let k = 0; k <= 6; k++) { const f = Math.max(0, io.f - 0.5 * (1 - k / 6)); d += (k ? 'L' : 'M') + (ES.xs + l * r * (1 - Math.cos(f))).toFixed(1) + ' ' + (ES.yp - r * Math.sin(f)).toFixed(1); } forma(d, { s: col, sw: 2.4, op: 0.45, lc: 'round' }); }
+            circ_(io.x, io.y, 7, { f: col, op: 0.25 }); disco(io.x, io.y, 3.8, col, io.choca ? 0.5 : 1, INK, 1);
+        });
         // placa detectora con las marcas acumuladas
         placa(ES.x0, ES.yp, ES.xs - 6 - ES.x0, 12, 'g:aceroV');
         placa(ES.xs + 6, ES.yp, ES.x1 - ES.xs - 6, 12, 'g:aceroV');
@@ -219,6 +225,8 @@
         flecha(ES.xs, ES.yp + 8, ES.xs, ES.yp - 26, '#fff', 2.4, 9);
         etiqueta(ES.x1 - 90, ES.top + 26, 'B = ' + f1(Bt(), 3) + ' T', CO.B, 'middle', 16);
         llamada(ES.x0 + 120, ES.top + 26, i18n.t(s > 0 ? '⊙ B sale de la mesa' : '⊗ B entra en la mesa'), CO.B, 'middle');
+        especies.forEach(k => { const x = ES.xs + lado(k) * 2 * radioIon(k) * ES.px; if (x > ES.x0 + 30 && x < ES.x1 - 30) { forma(`M${x} ${ES.yp - 22}V${ES.yp - 40}`, { s: IONES[k].col, sw: 1.6 }); etiqueta(x + (k === 'ne22' ? 26 : k === 'ne20' ? -26 : 0), ES.yp - 54, IONES[k].sim, IONES[k].col, 'middle', 15); } });
+        T(ES.x0 + 10, ES.yp + 30, i18n.t('placa detectora'), { fs: 15 * KT, w: 600, c: '#cfe3f2', sys: true });
         if (K.ion === 'f19') llamada(ES.xs - 150, 200, i18n.t('carga negativa: gira al otro lado'), IONES.f19.col, 'middle');
         dibujarSello(500, 120);
     }
@@ -234,8 +242,13 @@
         if (K.U.selector > 0) { let d = ''; for (let x = SE.xa + 40; x < SE.xb; x += 80) d += `M${x} ${yA + 14}V${yB - 16}`; forma(d, { s: '#ffb35c', sw: 1.4, op: 0.5, dash: [4, 5] }); for (let x = SE.xa + 40; x < SE.xb; x += 80) flecha(x, yB - 30, x, yB - 14, '#ffb35c', 1.4, 7); }
         placa(SE.xa, yA - 14, SE.xb - SE.xa, 14, 'g:aceroV', '+');
         placa(SE.xa, yB, SE.xb - SE.xa, 14, 'g:aceroV', '−');
+        cable(`M214 50C214 110 ${SE.xa + 30} ${yA - 70} ${SE.xa + 30} ${yA - 8}`, '#c8342a', '#5e130e');
+        cable(`M166 50C110 56 32 96 32 176V${yB + 4}C32 ${yB + 26} 48 ${yB + 30} 66 ${yB + 30}H118C136 ${yB + 30} 134 ${yB + 7} ${SE.xa + 4} ${yB + 7}`, '#2c3036', '#0c0d0f');
+        rect_(150, 6, 190, 48, 10, { f: 'g:caja', s: INK, sw: 2.2 });
+        rect_(160, 13, 96, 34, 6, { f: '#0b1a10', s: '#000', sw: 2 }); T(250, 39, K.U.selector + ' V', { fs: 21, w: 700, a: 'end', c: '#ffe08a', fija: true });
+        if (!LAY.movil) T(266, 36, i18n.t('placas'), { fs: 15, w: 600, c: '#cfd8e0', sys: true });
         // fuente y pared con rendija
-        rect_(40, SE.y - 30, 70, 60, 8, { f: 'g:caja', s: INK, sw: 2 }); T(75, SE.y + 52, i18n.t('fuente'), { fs: 15 * KT, w: 600, a: 'middle', c: '#dfe6ec', sys: true });
+        rect_(40, SE.y - 30, 62, 60, 8, { f: 'g:caja', s: INK, sw: 2 }); forma(`M102 ${SE.y - 14}L${SE.x0 - 4} ${SE.y - 4}V${SE.y + 4}L102 ${SE.y + 14}Z`, { f: 'g:acero', s: INK, sw: 1.6, bb: [102, SE.y - 14, 16, 28] }); circ_(71, SE.y, 14, { f: '#ff8a5c', op: 0.35 }); disco(71, SE.y, 6, '#ffb35c', 1, INK, 1.2); T(75, SE.y - 40, i18n.t('iones'), { fs: 15 * KT, w: 600, a: 'middle', c: '#dfe6ec', sys: true });
         rect_(SE.x0 - 4, SE.y - 3, 8, 6, 1, { f: '#05080b' });
         rect_(SE.xw, 120, 12, SE.y - 5 - 120, 2, { f: 'g:acero', s: INK, sw: 1.5 });
         rect_(SE.xw, SE.y + 5, 12, 420 - SE.y - 5, 2, { f: 'g:acero', s: INK, sw: 1.5 });
@@ -244,7 +257,15 @@
         T(810, SE.y + 16, i18n.t('pasan'), { fs: 15 * KT, w: 600, a: 'middle', c: '#dfe6ec', sys: true });
         // iones
         const vp = vPasa();
-        K.sel.forEach(p => { const ok = Math.abs(p.v - vp) / vp < 0.05, col = IONES[SELECTOR.ion].col; if (ok && !p.fin) circ_(p.x, p.y, 7, { f: CO.verde, op: 0.25 }); disco(p.x, p.y, 3.2, col, p.fin ? 0.45 : 1, INK, 1); });
+        const colV = (v) => v > vp * 1.05 ? '#ff8a5c' : v < vp * 0.95 ? '#7ee0ff' : CO.verde;
+        K.sel.forEach(p => {
+            const col = colV(p.v);
+            if (p.h && p.h.length > 1 && !p.fin) forma('M' + p.h.map(q => q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('L'), { s: col, sw: 2.2, op: 0.45, lc: 'round', lj: 'round' });
+            disco(p.x, p.y, 3.6, col, p.fin ? 0.4 : 1, INK, 1);
+        });
+        // leyenda de colores
+        [['#7ee0ff', 'lentos'], [CO.verde, 'justos'], ['#ff8a5c', 'rápidos']].forEach(([c, t], i) => { disco(48, 372 + i * 26, 5, c, 1, INK, 1); T(60, 377 + i * 26, i18n.t(t), { fs: 15 * KT, w: 600, c, sys: true }); });
+        if (!K.inv && K.U.selector > 0) { etiqueta(SE.xb - 84, yA - 38, i18n.t('rápidos: suben'), '#ff8a5c', 'middle', 15); etiqueta(SE.xb - 84, yB + 52, i18n.t('lentos: bajan'), '#7ee0ff', 'middle', 15); }
         // fuerzas sobre un ion que va justo a v = E/B (o el que haya en medio)
         if (K.flechas) {
             const x = (SE.xa + SE.xb) / 2, y = SE.y;

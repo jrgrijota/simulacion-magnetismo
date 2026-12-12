@@ -436,12 +436,16 @@ function ampolla(cx, cy, r) {
 }
 // Cañón de electrones: tubito con rejilla, apuntando en el ángulo a
 function canon(x, y, a, encendido) {
-    grupo({ x, y, rot: a }, () => {
-        rect_(-44, -9, 44, 18, 4, { f: 'g:acero', s: INK, sw: 1.8 });
-        rect_(-56, -6, 14, 12, 3, { f: '#2a2f35', s: INK, sw: 1.5 });
-        forma('M-34 -9V9M-24 -9V9M-14 -9V9', { s: '#3b4248', sw: 1.2 });
-        rect_(-4, -5, 6, 10, 2, { f: encendido ? '#ffb86b' : '#555', s: INK, sw: 1.2 });
-        if (encendido) disco(-50, 0, 4, '#ff9a4a', 0.9);
+    grupo({ x, y, rot: a, s: 1.3 }, () => {
+        // patillas, cuello de vidrio, filamento (cátodo) y ánodo cónico con agujero
+        forma('M-78 -7H-66M-78 7H-66', { s: '#c9a24a', sw: 3, lc: 'round' });
+        rect_(-68, -13, 62, 26, 7, { f: '#9fd6ff', op: 0.16, s: '#bfe8ff', sw: 1.4 });
+        rect_(-64, -9, 12, 18, 3, { f: '#2a2f35', s: INK, sw: 1.5 });
+        if (encendido) circ_(-46, 0, 13, { f: '#ff9a4a', op: 0.35 });
+        forma('M-52 -6C-44 -6 -48 0 -42 0C-48 0 -44 6 -52 6', { s: encendido ? '#ffd08a' : '#6b6f73', sw: 2.2, lc: 'round', lj: 'round' });
+        forma('M-34 -11L-10 -4V4L-34 11Z', { f: 'g:acero', s: INK, sw: 1.6, bb: [-34, -11, 24, 22] });
+        rect_(-10, -6, 8, 12, 2, { f: 'g:acero', s: INK, sw: 1.4 });
+        rect_(-3, -2.5, 4, 5, 1, { f: encendido ? '#baffd0' : '#111' });
     });
 }
 // Placa (de detector o del condensador)
@@ -516,9 +520,12 @@ function bombilla(x, y, brillo, fundida) {
 }
 function pilaD(x, y, w, h, txt) {
     sombra(R(x, y, w, h, 8), 5, 8, 8, 0.5);
-    rect_(x, y, w, h, 8, { f: 'g:pila', s: INK, sw: 2 });
-    rect_(x + w, y + h / 2 - 7, 8, 14, 3, { f: 'g:laton', s: INK, sw: 1.5 });
-    rect_(x + 8, y + 6, w * 0.42, h - 12, 4, { f: '#ffb35c' });
-    T(x + w * 0.62, y + h / 2 + 6, txt, { fs: 17, w: 700, a: 'middle', c: '#fff', fija: true });
-    T(x + w - 12, y + 16, '+', { fs: 15, w: 700, a: 'middle', c: '#ffb35c', fija: true });
+    rect_(x, y, w, h, h * 0.22, { f: 'g:pila', s: INK, sw: 2 });
+    rect_(x + w - 1, y + h / 2 - 7, 8, 14, 3, { f: 'g:laton', s: INK, sw: 1.5 });        // borne +
+    rect_(x, y, w * 0.2, h, h * 0.22, { f: 'g:acero', s: INK, sw: 2 });                 // tapa −
+    rect_(x + w * 0.2, y + 1.5, w * 0.16, h - 3, 0, { f: '#ffb35c' });
+    forma(`M${x + 6} ${y + 6}H${x + w - 6}`, { s: '#fff', sw: 2, op: 0.25, lc: 'round' });
+    T(x + w * 0.66, y + h / 2 + 6, txt, { fs: 17, w: 700, a: 'middle', c: '#fff', fija: true });
+    T(x + w - 9, y + 15, '+', { fs: 15, w: 700, a: 'middle', c: '#ffb35c', fija: true });
+    T(x + w * 0.1, y + h / 2 + 5, '−', { fs: 15, w: 700, a: 'middle', c: '#1a1410', fija: true });
 }

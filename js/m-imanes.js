@@ -13,7 +13,7 @@
     const CAJA_LIM = [36, 26, 600, 486];
     const NUBE = nubeLimaduras(26000, CAJA_LIM, 11);
     const REF = 9e-4;
-    const BANDEJA = { x: 650, y: 414, w: 216, h: 110 };
+    const BANDEJA = { x: 636, y: 372, w: 234, h: 156 };
     const OBJ_DEF = [
         { id: 'clip', mag: true, lab: 'clip de hierro' },
         { id: 'niquel', mag: true, lab: 'arandela de níquel' },
@@ -22,7 +22,7 @@
         { id: 'plast', mag: false, lab: 'tapón de plástico' },
         { id: 'papel', mag: false, lab: 'trocitos de papel' },
     ];
-    const casaObj = (i) => [BANDEJA.x + 38 + (i % 3) * 70, BANDEJA.y + 36 + Math.floor(i / 3) * 44];
+    const casaObj = (i) => [BANDEJA.x + 41 + (i % 3) * 76, BANDEJA.y + 34 + Math.floor(i / 3) * 72];
     const LUPA = { x: 752, y: 150, r: 86 };
 
     const I = {
@@ -205,7 +205,7 @@
     }
     function dibujarObj(o) {
         const [x, y] = posObj(o);
-        grupo({ x, y }, () => {
+        grupo({ x, y, s: 1.45 }, () => {
             if (o.id === 'clip') { sombra(R(-14, -6, 28, 12, 6), 2, 3, 3, 0.5); forma('M-12 0C-12 -5 -8 -6 -4 -6H10C14 -6 14 0 10 0H-6C-9 0 -9 4 -6 4H12', { s: '#36404a', sw: 3.4, lc: 'round', lj: 'round' }); forma('M-12 0C-12 -5 -8 -6 -4 -6H10C14 -6 14 0 10 0H-6C-9 0 -9 4 -6 4H12', { s: '#b9c3cc', sw: 1.8, lc: 'round', lj: 'round' }); }
             else if (o.id === 'niquel') { circ_(1.5, 2.5, 12, { f: '#000', op: 0.4 }); circ_(0, 0, 12, { f: 'g:niquel', s: '#3d454c', sw: 1.6 }); circ_(0, 0, 4.5, { f: '#2a2724', s: '#3d454c', sw: 1.2 }); forma('M-8 -5A9 9 0 0 1 -2 -9', { s: '#fff', sw: 1.6, op: 0.7 }); }
             else if (o.id === 'cobre') { forma('M-14 5C-8 -6 2 8 14 -4', { s: '#000', sw: 6, op: 0.35, lc: 'round' }); forma('M-14 4C-8 -7 2 7 14 -5', { s: '#6e3813', sw: 5.5, lc: 'round' }); forma('M-14 4C-8 -7 2 7 14 -5', { s: '#e09a5a', sw: 3, lc: 'round' }); }
@@ -384,6 +384,7 @@
             rect_(BANDEJA.x, BANDEJA.y, BANDEJA.w, BANDEJA.h, 12, { f: '#3b3430', s: '#0d0a08', sw: 2 });
             rect_(BANDEJA.x + 6, BANDEJA.y + 6, BANDEJA.w - 12, BANDEJA.h - 12, 9, { f: '#2a2420' });
             T(BANDEJA.x + BANDEJA.w / 2, BANDEJA.y - 10, i18n.t('¿Qué atrae el imán?'), { fs: 15 * KT, w: 700, a: 'middle', c: '#efe4d2' });
+            if (!LAY.movil) ['clip', 'níquel', 'cobre', 'aluminio', 'plástico', 'papel'].forEach((t, i) => { const c = casaObj(i); T(c[0], c[1] + 36, i18n.t(t), { fs: 15, w: 600, a: 'middle', c: '#d9cdb8', sys: true }); });
             I.objs.forEach(o => { if (S.arr && S.arr.tipo === 'obj' && S.arr.o === o) return; dibujarObj(o); });
             if (S.arr && S.arr.tipo === 'obj') dibujarObj(S.arr.o);
             const u = I.ultimoObj;

@@ -179,10 +179,10 @@ function ejes(x, y, w, h, o, G, caja) {
 }
 function leyenda(series, Rr, yl, G, mv) {
     const fsL = G ? 16 : 14.5;
-    let lx = Rr - (G ? 10 : mv ? 0 : 0);
+    let lx = Rr - (G ? 10 : mv ? 0 : 6);
     series.slice().reverse().forEach(se => {
         if (!se.lab) return;
-        const ww = anchoT(se.lab, { fs: fsL, w: 700, sys: true }) + 28; lx -= ww;
+        const ww = anchoT(se.lab, { fs: letraLegible(fsL), w: 700, sys: true }) * 1.06 + 30; lx -= ww;
         forma(`M${lx} ${yl}h18`, { s: se.c, sw: se.disc ? 2.4 : 4, dash: se.disc ? [5, 4] : null });
         T(lx + 22, yl + letraLegible(fsL) * 0.36, se.lab, { fs: fsL, w: 700, c: se.c, sys: true });
     });

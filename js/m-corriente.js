@@ -185,6 +185,65 @@
         if (s > 0) flecha(X0 + R * Math.cos(0.62), Y0 + R * Math.sin(0.62), X0 + R * Math.cos(0.32), Y0 + R * Math.sin(0.32), CO.Bp, 3.6, 13);
         else flecha(X0 + R * Math.cos(-0.1), Y0 + R * Math.sin(-0.1), X0 + R * Math.cos(0.18), Y0 + R * Math.sin(0.18), CO.Bp, 3.6, 13);
     }
+    // ── «Visto de lado»: la misma mesa en perspectiva, para entender lo que se ve desde arriba ──
+    const VL = { x: 626, y: 292, w: 242, h: 186, ox: 742, oy: 418 };
+    const Q3 = (u, v, z) => [VL.ox + u + 0.45 * v, VL.oy - z - 0.38 * v];
+    const poliL = (pts, cerrar) => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + (cerrar ? 'Z' : '');
+    function cobre3(d, discontinuo) {
+        if (discontinuo) { forma(d, { s: '#c87533', sw: 3, op: 0.45, dash: [4, 4] }); return; }
+        forma(d, { s: '#3a1a05', sw: 7, lc: 'round', lj: 'round' }); forma(d, { s: '#d58a4a', sw: 4.4, lc: 'round', lj: 'round' }); forma(d, { s: '#ffd9b0', sw: 1.2, op: 0.7, lc: 'round', lj: 'round' });
+    }
+    function mano3(wx, wy, arriba) {
+        grupo({ x: wx, y: wy, sy: arriba ? 1 : -1 }, () => {
+            const piel = '#f1c9a5', borde = '#8a5a38';
+            rect_(14, -13, 30, 26, 7, { f: '#3d6f9c', s: INK, sw: 1.6 });                       // manga
+            rect_(-6, -21, 30, 42, 10, { f: piel, s: borde, sw: 1.6 });                         // dorso
+            for (let i = 0; i < 4; i++) rect_(-24, -20 + i * 10.4, 30, 9.6, 4.8, { f: i % 2 ? '#f6d4b4' : piel, s: borde, sw: 1.3 });   // dedos que rodean el hilo
+            rect_(-7, -52, 13, 36, 6.5, { f: piel, s: borde, sw: 1.6 });                        // pulgar a lo largo del hilo
+            rect_(-4, -49, 7, 9, 3, { f: '#fbe3d0', s: '#b07a52', sw: 0.9 });
+        });
+    }
+    function vistaLado() {
+        const I = Ief(), s = Math.sign(I) || 1;
+        sombra(R(VL.x, VL.y, VL.w, VL.h, 14), 4, 6, 10, 0.45);
+        rect_(VL.x, VL.y, VL.w, VL.h, 14, { f: '#15110e', fo: 0.9, s: '#8a7a62', sw: 1.6 });
+        T(VL.x + 14, VL.y + 24, i18n.t('visto de lado'), { fs: 15, w: 700, c: '#efe4d2' });
+        recortar(R(VL.x + 2, VL.y + 2, VL.w - 4, VL.h - 4, 12), () => {
+            const carta = () => { const d = poliL([Q3(-84, -50, 0), Q3(84, -50, 0), Q3(84, 50, 0), Q3(-84, 50, 0)], true); forma(d, { f: '#000', op: 0.35 }); forma(d, { f: '#efe6d2', fo: 0.96, s: '#8f8166', sw: 1.4, lj: 'round' }); };
+            const lazoB = (u0, r, sg) => { const pts = []; for (let t = 0.25; t <= 6.0; t += 0.12) pts.push(Q3(u0 + r * Math.cos(sg * t), r * Math.sin(sg * t), 1)); const d = poliL(pts); forma(d, { s: CO.Bp, sw: 2.6, lc: 'round' }); const n = pts.length, a = pts[n - 2], b = pts[n - 1]; flechitaB(b[0], b[1], Math.atan2(b[1] - a[1], b[0] - a[0]), CO.Bp, 1.1); };
+            const flechaI = (p, q) => flecha(p[0], p[1], q[0], q[1], CO.I, 2.8, 9, true);
+            if (C.sit === 'hilo' || C.sit === 'dos') {
+                const us = C.sit === 'hilo' ? [[0, I]] : [[-24, I], [24, C.cerrado ? C.I * C.signo2 * C.signo : 0]];
+                us.forEach(([u]) => { const a = Q3(u, 0, -34), b = Q3(u, 0, 0); cobre3(`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`); });
+                carta();
+                us.forEach(([u, Ii]) => { if (Ii) lazoB(u, C.sit === 'hilo' ? 44 : 17, Math.sign(Ii)); });
+                us.forEach(([u, Ii]) => {
+                    const a = Q3(u, 0, 0), b = Q3(u, 0, 104); cobre3(`M${a[0]} ${a[1]}L${b[0]} ${b[1]}`);
+                    disco(a[0], a[1], 3.2, '#3a2f25');
+                    if (Ii) { const sg = Math.sign(Ii), p = Q3(u + (C.sit === 'hilo' ? 34 : sg * 0 + (u < 0 ? -14 : 14)), 0, sg > 0 ? 62 : 96), q = Q3(u + (C.sit === 'hilo' ? 34 : (u < 0 ? -14 : 14)), 0, sg > 0 ? 96 : 62); flechaI(p, q); }
+                });
+                if (C.sit === 'hilo' && I) { const w = Q3(0, 0, 44); mano3(w[0], w[1], s > 0); }
+            } else if (C.sit === 'espira') {
+                const r = 40, arco = (t0, t1) => { const pts = []; for (let t = t0; t <= t1 + 1e-6; t += 0.1) pts.push(Q3(-r * Math.cos(t), 0, r * Math.sin(t))); return poliL(pts); };
+                cobre3(arco(Math.PI, 2 * Math.PI), true);
+                carta();
+                if (I) { const p = Q3(0, -62 * s, 8), q = Q3(0, 62 * s, 8); flecha(p[0], p[1], q[0], q[1], CO.Bp, 3, 10, true); T(q[0] + 10, q[1] + 2, 'B', { fs: 15, w: 700, c: CO.B }); }
+                cobre3(arco(0, Math.PI));
+                [-r, r].forEach(u => { const a = Q3(u, 0, 0); disco(a[0], a[1], 3.2, '#3a2f25'); });
+                if (I) { const p = Q3(-14 * s, 0, r + 12), q = Q3(14 * s, 0, r + 12); flechaI(p, q); }
+            } else {
+                const R0 = 24, n = 8, L = 112, helice = (th0, th1, k) => { const pts = []; for (let th = th0; th <= th1 + 1e-6; th += 0.2) pts.push(Q3(-L / 2 + L * (k + th / (2 * Math.PI)) / n, R0 * Math.cos(th), R0 * Math.sin(th))); return poliL(pts); };
+                for (let k = 0; k < n; k++) cobre3(helice(Math.PI, 2 * Math.PI, k), true);
+                carta();
+                if (I) { const p = Q3(-78 * s, 0, 6), q = Q3(80 * s, 0, 6); flecha(p[0], p[1], q[0], q[1], CO.Bp, 3, 10, true); }
+                for (let k = 0; k < n; k++) cobre3(helice(0, Math.PI, k));
+                if (I) { const pn = Q3(94 * s, 0, 22), ps = Q3(-92 * s, 0, 22); T(pn[0], pn[1], 'N', { fs: 16, w: 700, a: 'middle', c: '#ff8a7d' }); T(ps[0], ps[1], 'S', { fs: 16, w: 700, a: 'middle', c: '#8fb3ff' }); }
+            }
+        });
+        const pie = !I ? i18n.t('sin corriente no hay campo') : C.sit === 'hilo' ? i18n.t('pulgar: I · dedos: campo B') : C.sit === 'dos' ? i18n.t('cada hilo, con su campo') : C.sit === 'espira' ? i18n.t('el campo cruza la espira') : i18n.t('el campo va por dentro');
+        T(VL.x + VL.w / 2, VL.y + VL.h - 10, pie, { fs: 15, w: 600, a: 'middle', c: I ? CO.B : '#efe4d2', sys: true });
+    }
+
     function dibujar() {
         mesa();
         cartulina(CART);
@@ -221,8 +280,8 @@
         fuente(FUENTE.x, FUENTE.y, 6, Ief(), true);
         interruptorCuchilla(SW_X, SW_Y, C.cerrado);
         if (!C.cerrado) llamada(SW_X + 30, SW_Y + 36, i18n.t('abierto: no pasa corriente'), '#efe4d2', 'middle');
-        rosa(836, 258);
-        if (C.sit === 'hilo') { T(MANO.x, MANO.y - 56, i18n.t('mano derecha'), { fs: 15 * KT, w: 700, a: 'middle', c: '#efe4d2' }); manoDerecha(MANO.x, MANO.y, 0.9, Ief() || 1); }
+        rosa(838, 232);
+        if (!LAY.movil) vistaLado();
         // brújula grande que se arrastra (mide a qué distancia está del hilo)
         brujula(C.bg.x, C.bg.y, 30, C.bg.a, { toca: true });
         const r = distanciaCm();
@@ -237,7 +296,7 @@
         } else if (C.sit === 'hilo' && Ief()) etiqueta(222, 128, i18n.t('el campo rodea el hilo'), CO.B, 'middle', 15);
         if (C.I >= 15 && C.cerrado) llamada(X0, 82, i18n.t('20 A: el hilo se calienta; solo un momento'), '#ffb35c', 'middle');
         if (S.t - C.golpesT < 2.2 && C.lim) llamada(X0, 470, i18n.t(C.I >= 15 ? 'toc, toc: ahora sí se ven los círculos' : 'toc, toc: con poca corriente, solo cerca del hilo'), '#efe4d2', 'middle', Math.min(1, (2.2 - (S.t - C.golpesT)) * 2));
-        dibujarSello(604, 300);
+        dibujarSello(604, 196);
         rotuloEsc(640, 496, i18n.t('cartulina de 26 cm'));
     }
     // Distancia de la brújula grande al conductor (cm); en la espira y la bobina, al centro

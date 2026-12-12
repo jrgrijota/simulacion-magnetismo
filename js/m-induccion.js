@@ -189,43 +189,94 @@
     }
 
     // ── Dibujo: generador ──
+    // El generador se dibuja en perspectiva (el eje viene hacia quien mira): así se ve girar la bobina.
+    // Punto del espacio (x a la derecha, y hacia el fondo, z hacia arriba) → pantalla.
+    const G3 = { cx: 318, cy: 296, k: 1.16 };
+    const P3 = (x, y, z) => [G3.cx + G3.k * (x + 0.42 * y), G3.cy - G3.k * (z + 0.46 * y)];
+    const poli = (pts) => 'M' + pts.map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z';
+    // Caja con sus tres caras vistas (frente, arriba y derecha)
+    function caja3(x0, x1, y0, y1, z0, z1, cF, cT, cL, lateral = 'der') {
+        const xs_ = lateral === 'der' ? x1 : x0;
+        if (lateral === 'der') forma(poli([P3(x1, y0, z0), P3(x1, y1, z0), P3(x1, y1, z1), P3(x1, y0, z1)]), { f: cL, s: INK, sw: 2, lj: 'round' });
+        forma(poli([P3(x0, y0, z1), P3(x1, y0, z1), P3(x1, y1, z1), P3(x0, y1, z1)]), { f: cT, s: INK, sw: 2, lj: 'round' });
+        forma(poli([P3(x0, y0, z0), P3(x1, y0, z0), P3(x1, y0, z1), P3(x0, y0, z1)]), { f: cF, s: INK, sw: 2, lj: 'round' });
+        void xs_;
+    }
     function dibujarGen() {
         mesa();
-        const { cx, cy, w, h } = GEN, cphi = Math.cos(D.fi), sphi = Math.sin(D.fi), hp = h * Math.abs(sphi), up = sphi >= 0;
-        // imán de herradura: N arriba, S abajo
-        grupo({ x: 300, y: cy }, () => imanHerradura(560, 260, 76, { ang: 0 }));
-        // campo entre los polos
-        if (D.lin) { let d = ''; for (let x = cx - 70; x <= cx + 70; x += 28) d += `M${x} ${cy - 90}V${cy + 90}`; forma(d, { s: CO.B, sw: 2, op: 0.55 }); for (let x = cx - 70; x <= cx + 70; x += 28) flechitaB(x, cy - 40, Math.PI / 2); }
-        // eje, anillos y escobillas
-        rect_(cx - w / 2 - 20, cy - 4, GEN.ax + 120 - (cx - w / 2 - 20), 8, 3, { f: 'g:acero', s: INK, sw: 1.2 });
-        [GEN.ax, GEN.ax + 30].forEach(x => { rect_(x - 8, cy - 22, 16, 44, 4, { f: 'g:laton', s: INK, sw: 1.6 }); });
-        // bobina girando (vista desde arriba: alto aparente h · |sen φ|)
-        const y0 = cy - hp / 2;
-        if (hp > 3) rect_(cx - w / 2, y0, w, hp, 4, { f: up ? '#c87533' : '#7a3f16', op: 0.18 });
-        let dv = ''; for (let k = 0; k < 5; k++) { const o = k * 3; dv += `M${cx - w / 2 + o} ${y0 + o * Math.abs(sphi)}H${cx + w / 2 - o}V${y0 + hp - o * Math.abs(sphi)}H${cx - w / 2 + o}Z`; }
-        forma(dv, { s: '#4a2208', sw: 6, lj: 'round' }); forma(dv, { s: '#d58a4a', sw: 3.6, lj: 'round' });
-        forma(`M${cx - w / 2} ${y0}H${cx + w / 2}`, { s: '#ffd9b0', sw: 1.4, op: 0.8 });
-        // manivela (brazo en un plano vertical: se ve como h · sen φ)
-        const xm = GEN.ax + 110, ly = cy - 60 * sphi;
-        rect_(xm - 6, cy - 6, 12, 12, 3, { f: 'g:acero', s: INK, sw: 1.4 });
-        forma(`M${xm} ${cy}L${xm} ${ly}`, { s: '#3b4248', sw: 10, lc: 'round' }); forma(`M${xm} ${cy}L${xm} ${ly}`, { s: '#9aa3ab', sw: 6, lc: 'round' });
-        circ_(xm + 16, ly, 11, { f: 'g:madera', s: INK, sw: 1.6 });
-        if (D.f === 0) llamada(xm + 2, cy + 86, i18n.t('gira la manivela'), '#efe4d2', 'middle');
+        const fi = D.fi, a = 74, Y0 = 20, Y1 = 150, c = Math.cos(fi), s = Math.sin(fi);
+        // sombra y tabla de madera
+        forma(poli([P3(-250, -160, -104), P3(260, -160, -104), P3(260, 190, -104), P3(-250, 190, -104)]), { f: '#000', op: 0.35 });
+        caja3(-240, 240, -150, 180, -100, -88, '#8a5f2c', '#c4935a', '#6b4720');
+        // culata de hierro que une los dos polos (imán en U)
+        caja3(-215, 215, Y0, Y1, -88, -62, '#5d656c', '#8c949b', '#3d444a');
+        // polo N (izquierda) y polo S (derecha)
+        caja3(-215, -108, Y0, Y1, -62, 84, '#d9463a', '#f27a66', '#9c2a20');
+        caja3(108, 215, Y0, Y1, -62, 84, '#3f72c0', '#7aa5e6', '#244a86');
+        // cara interior del polo N (la que mira a la bobina)
+        forma(poli([P3(-108, Y0, -62), P3(-108, Y1, -62), P3(-108, Y1, 84), P3(-108, Y0, 84)]), { f: '#9c2a20', s: INK, sw: 2, lj: 'round' });
+        const lN = P3(-161, Y0, 8), lS = P3(161, Y0, 8);
+        T(lN[0], lN[1] + 12, 'N', { fs: 34, w: 700, a: 'middle', c: '#fff', fija: true });
+        T(lS[0], lS[1] + 12, 'S', { fs: 34, w: 700, a: 'middle', c: '#fff', fija: true });
+        // líneas de campo de N a S: brillan las que atraviesan la bobina
+        const alto = a * Math.abs(s);
+        if (D.lin) for (let z = -50; z <= 50; z += 20) {
+            const dentro = Math.abs(z) < alto - 2, p = P3(-108, 85, z), q = P3(108, 85, z);
+            forma(`M${p[0]} ${p[1]}L${q[0]} ${q[1]}`, { s: CO.B, sw: dentro ? 3 : 1.6, op: dentro ? 0.95 : 0.3 });
+            flechitaB((p[0] + q[0]) / 2 - 58, (p[1] + q[1]) / 2, 0, CO.B, dentro ? 1.1 : 0.8);
+        }
+        // soporte del fondo y eje
+        const eje0 = P3(0, 176, 0), eje1 = P3(0, -128, 0);
+        caja3(-9, 9, 168, 180, -88, 12, '#6b4720', '#c4935a', '#4d3316');
+        // bobina: la mitad del fondo primero, luego el eje, luego la mitad de delante
+        const esquina = (sg, y) => P3(sg * a * c, y, sg * a * s);
+        const lado = (sg) => { const p = esquina(sg, Y0), q = esquina(sg, Y1); return `M${p[0]} ${p[1]}L${q[0]} ${q[1]}`; };
+        const tapa = (y) => { const p = esquina(-1, y), q = esquina(1, y); return `M${p[0]} ${p[1]}L${q[0]} ${q[1]}`; };
+        const cobre = (d, marca) => { forma(d, { s: '#3a1a05', sw: 13, lc: 'round' }); forma(d, { s: marca ? '#ffb35c' : '#c87533', sw: 9, lc: 'round' }); forma(d, { s: '#ffd9b0', sw: 2, op: 0.7, lc: 'round', dash: [2, 5] }); };
+        cobre(tapa(Y1));
+        forma(`M${eje0[0]} ${eje0[1]}L${eje1[0]} ${eje1[1]}`, { s: INK, sw: 9, lc: 'round' });
+        forma(`M${eje0[0]} ${eje0[1]}L${eje1[0]} ${eje1[1]}`, { s: '#aab4bd', sw: 5.5, lc: 'round' });
+        // el lado más alto se dibuja el último
+        const orden = s >= 0 ? [-1, 1] : [1, -1];
+        orden.forEach(sg => cobre(lado(sg), sg === 1));
+        cobre(tapa(Y0));
+        // anillos rozantes y escobillas (de frente se ven como discos)
+        const an1 = P3(0, -34, 0), an2 = P3(0, -58, 0);
+        [an1, an2].forEach(p => { circ_(p[0], p[1], 17, { f: 'g:laton', s: INK, sw: 2 }); circ_(p[0], p[1], 5, { f: '#aab4bd', s: INK, sw: 1.2 }); });
+        // soporte de delante
+        const sd = P3(0, -84, 0);
+        rect_(sd[0] - 9, sd[1] - 6, 18, G3.k * 88 + 6, 3, { f: 'g:madera', s: '#3b2410', sw: 1.8 });
+        circ_(sd[0], sd[1], 7, { f: '#aab4bd', s: INK, sw: 1.5 });
+        // manivela: gira con la bobina, de frente a quien mira
+        const m0 = P3(0, -128, 0), mr = 46, mx = m0[0] + mr * c, my = m0[1] - mr * s;
+        forma(E(m0[0], m0[1], mr, mr), { s: '#efe4d2', sw: 1.4, op: 0.35, dash: [5, 6] });
+        forma(`M${m0[0]} ${m0[1]}L${mx} ${my}`, { s: INK, sw: 13, lc: 'round' }); forma(`M${m0[0]} ${m0[1]}L${mx} ${my}`, { s: '#9aa3ab', sw: 8.5, lc: 'round' });
+        circ_(m0[0], m0[1], 8, { f: '#5d656c', s: INK, sw: 1.6 });
+        circ_(mx + 2, my + 3, 13, { f: '#000', op: 0.35 }); circ_(mx, my, 13, { f: 'g:madera', s: '#3b2410', sw: 2 }); circ_(mx - 3, my - 4, 4, { f: '#fff', op: 0.35 });
+        if (D.f > 0) { const b0 = fi + 0.5, b1 = fi + 1.3; forma(`M${m0[0] + (mr + 16) * Math.cos(b0)} ${m0[1] - (mr + 16) * Math.sin(b0)}A${mr + 16} ${mr + 16} 0 0 0 ${m0[0] + (mr + 16) * Math.cos(b1)} ${m0[1] - (mr + 16) * Math.sin(b1)}`, { s: '#fff', sw: 2.6, lc: 'round' }); flechitaB(m0[0] + (mr + 16) * Math.cos(b1), m0[1] - (mr + 16) * Math.sin(b1), -(b1 + Math.PI / 2), '#fff', 1.1); }
+        else llamada(m0[0], m0[1] + 84, i18n.t('gira la manivela'), '#efe4d2', 'middle');
         // bombilla y cables desde las escobillas
         const bx = 790, by = 120;
-        cableRojoNegro(`M${GEN.ax} ${cy - 24}C${GEN.ax} ${cy - 120} ${bx - 40} ${by + 80} ${bx - 8} ${by + 40}`, `M${GEN.ax + 30} ${cy - 24}C${GEN.ax + 40} ${cy - 90} ${bx + 30} ${by + 90} ${bx + 8} ${by + 40}`);
-        if (!D.conectada) { forma(`M${bx - 26} ${by + 60}l18 -10M${bx + 6} ${by + 66}l18 -8`, { s: '#ffb35c', sw: 3 }); }
+        cableRojoNegro(`M${an1[0] + 17} ${an1[1]}C${an1[0] + 150} ${an1[1] + 150} ${bx - 30} ${by + 330} ${bx - 8} ${by + 40}`, `M${an2[0] + 17} ${an2[1]}C${an2[0] + 170} ${an2[1] + 150} ${bx + 40} ${by + 340} ${bx + 8} ${by + 40}`);
+        rect_(an1[0] + 13, an1[1] - 5, 12, 10, 2, { f: '#22262b', s: INK, sw: 1.2 }); rect_(an2[0] + 13, an2[1] - 5, 12, 10, 2, { f: '#22262b', s: INK, sw: 1.2 });
+        if (!D.conectada) { circ_(bx - 34, by + 86, 9, { f: '#1a1410', s: '#ffb35c', sw: 2 }); forma(`M${bx - 39} ${by + 81}l10 10M${bx - 29} ${by + 81}l-10 10`, { s: '#ffb35c', sw: 2.4 }); }
         bombilla(bx, by, D.conectada ? limita(D.brillo, 0, 1) : 0, D.fundida);
         T(bx, by + 68, D.fundida ? i18n.t('fundida') : f1(D.vrms, 1) + ' V', { fs: 16 * KT, w: 700, a: 'middle', c: D.fundida ? '#ff8a7d' : '#ffe08a' });
+        // rótulos de las piezas
+        const rb = esquina(1, Y1);
+        etiqueta(G3.cx + 4, 44, i18n.t(alto > a * 0.9 ? 'pasan muchas líneas por la bobina' : alto < a * 0.2 ? 'no pasa ninguna línea por la bobina' : 'cambian las líneas que la atraviesan'), CO.B, 'middle', 15);
+        if (!LAY.movil) { forma(`M${an2[0] - 16} ${an2[1] + 8}L196 462`, { s: '#efe4d2', sw: 1.4, op: 0.8 }); etiqueta(150, 474, i18n.t('anillos y escobillas'), '#efe4d2', 'middle', 15); }
+        if (!LAY.movil) { { const t = esquina(s >= 0 ? 1 : -1, Y1); forma(`M${t[0]} ${t[1] - 8}L${t[0] + 10} ${t[1] - 40}`, { s: '#efe4d2', sw: 1.4, op: 0.8 }); etiqueta(t[0] + 14, t[1] - 52, i18n.t('bobina'), '#efe4d2', 'middle', 15); } }
+        void rb;
         // lo que cuesta girar
         const gx = 640, gy = 432, gw = 220, k = limita(D.par / 0.1, 0, 1);
         rect_(gx, gy, gw, 58, 10, { f: '#141c22', s: '#9fb9cc', sw: 2 });
         T(gx + 12, gy + 22, i18n.t('lo que cuesta girar'), { fs: 15, w: 600, c: '#9fb9cc', sys: true });
         rect_(gx + 12, gy + 32, gw - 24, 14, 7, { f: '#2a3540' });
         if (k > 0) rect_(gx + 12, gy + 32, Math.max(14, (gw - 24) * k), 14, 7, { f: k > 0.6 ? '#ff8a5c' : '#ffd84a' });
-        etiqueta(cx, 56, 'ε = ' + f1(D.eps, 1) + ' V', '#fff', 'middle', 18);
-        dibujarSello(40, 400);
-        rotuloEsc(24, 496, i18n.t('generador: bobina de 500 espiras entre los polos'));
+        if (!LAY.movil) { etiqueta(700, 44, 'ε = ' + f1(D.eps, 1) + ' V', '#fff', 'middle', 18); }
+        dibujarSello(590, 250);
+        rotuloEsc(24, 496, i18n.t('generador: una bobina de 500 espiras gira entre los polos'));
     }
     function dibujar() { if (D.sit === 'iman') dibujarIman(); else if (D.sit === 'dos') dibujarDos(); else dibujarGen(); }
 
