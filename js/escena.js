@@ -117,7 +117,8 @@ function dibujarPanel() {
         T(0, 6, e.tag, { fs: fsT, w: 700, a: 'middle', c: INK, fija: fsT < 15 });
     });
     if (e.tag2 && anchoT(e.tag2, { fs: 15, w: 600, sys: true }) < ancho_ - tw - 12) T(Pn.x + Pn.w - (m ? 18 : 24), Pn.y + 43, e.tag2, { fs: 15, w: 600, c: THEME.mut, a: 'end', sys: true });
-    const eq = S.formulas ? (e.eq || []) : (e.eqSin || []);
+    // En inglés, los decimales de las cuentas van con punto (las cuentas se escriben con coma en el código).
+    const eq = (S.formulas ? (e.eq || []) : (e.eqSin || [])).map(l => i18n.lang === 'en' ? String(l).replace(/(\d),(\d)/g, '$1.$2') : l);
     const lineasMax = eq.length ? 4 : 6;
     const fs = m ? 16.5 : 18.5, lead = m ? 23 : 26;
     let lin = partir(e.msg, ancho_, { fs, w: 500 }), fsM = fs, leadM = lead;

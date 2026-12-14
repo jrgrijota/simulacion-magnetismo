@@ -300,7 +300,7 @@
             if (D.cerrado) return { k: 'quieta', tag: i18n.t('CONSTANTE: 0 mA'), col: '#9ec9ff', tag2: 'I₁ = ' + f1(D.I1, 2) + ' A', msg: i18n.t('La pila da una corriente constante: el flujo ya no cambia y la segunda bobina marca 0, aunque el hierro siga imantado.'), eq: ['ΔΦ = 0  →  ε₂ = 0'], eqSin };
             return { k: 'abierto', tag: i18n.t('INTERRUPTOR ABIERTO'), col: '#9ec9ff', tag2: '0 A', msg: i18n.t('Cierra el interruptor de la primera bobina y mira la aguja de la segunda. Luego ábrelo.'), eq: ['ε₂ = −N₂ · ΔΦ / Δt'], eqSin };
         }
-        const e0 = emax(), eq = ['ε = N · B · A · ω · sen(ωt)', 'ε máx = 500 · 0,20 · 0,0040 · 2π · ' + f1(D.f, 1) + ' = ' + f1(e0, 1) + ' V'], eqSin = [i18n.t('Más deprisa, más tensión')];
+        const e0 = emax(), eq = [i18n.t('ε = N · B · A · ω · sen(ωt)'), i18n.t('ε máx = 500 · 0,20 · 0,0040 · 2π · ') + f1(D.f, 1) + ' = ' + f1(e0, 1) + ' V'], eqSin = [i18n.t('Más deprisa, más tensión')];
         if (D.fundida) return { k: 'fundida', tag: i18n.t('BOMBILLA FUNDIDA'), col: '#ffb35c', tag2: '> 4,4 V', msg: i18n.t('Demasiada tensión para una bombilla de 3,5 V. Pulsa «Cambiar la bombilla» y gira más despacio.'), eq, eqSin };
         if (D.f === 0) return { k: 'parado', tag: i18n.t('PARADO'), col: '#9ec9ff', tag2: '0 V', msg: i18n.t('Sin girar, el flujo no cambia y no hay corriente. Elige cuántas vueltas por segundo da la manivela.'), eq, eqSin };
         if (!D.conectada) return { k: 'sinb', tag: i18n.t('SIN BOMBILLA'), col: '#9ec9ff', tag2: i18n.t('circuito abierto'), msg: i18n.t('Hay tensión entre las escobillas, pero no circula corriente: la manivela gira fácil. Conecta la bombilla y notarás que cuesta más.'), eq, eqSin };
@@ -375,8 +375,8 @@
         marcar('[data-f]', x => Math.abs(+x.dataset.f - D.f) < 1e-6, 'aria-pressed');
         marcar('[data-mueve]', x => x.dataset.mueve === D.mueve);
         marcar('[data-alim]', x => x.dataset.alim === D.alim);
-        const dentro = D.obj != null ? D.obj === U_DENTRO : D.u < (U_FUERA + U_DENTRO) / 2, quien = D.mueve === 'iman' ? i18n.t('el imán') : i18n.t('la bobina');
-        $('btn-meter').textContent = (dentro ? '◀ ' + i18n.t('Sacar') : '▶ ' + i18n.t('Meter')) + ' ' + quien;
+        const dentro = D.obj != null ? D.obj === U_DENTRO : D.u < (U_FUERA + U_DENTRO) / 2, iman = D.mueve === 'iman';
+        $('btn-meter').textContent = dentro ? i18n.t(iman ? '◀ Sacar el imán' : '◀ Sacar la bobina') : i18n.t(iman ? '▶ Meter el imán' : '▶ Meter la bobina');
         $('btn-cerrar').textContent = D.cerrado ? i18n.t('⏻ Abrir el interruptor') : i18n.t('⏻ Cerrar el interruptor');
         $('btn-bombilla').disabled = !D.fundida;
         $('nota-gen').innerHTML = D.fundida ? i18n.t('se ha fundido:<br>cámbiala') : i18n.t('cuanto más luce,<br>más cuesta girar');
