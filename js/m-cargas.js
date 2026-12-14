@@ -365,7 +365,7 @@
         else { u.min = 0; u.max = 1000; u.step = 10; $('lab-U').textContent = i18n.t('Tensión placas'); }
     }
     function fijarB(v) { const c = CFG[K.sit]; K.B[K.sit] = limita(Math.round(v / c.step) * c.step, c.min, c.max); limpiar(); }
-    function limpiar() { if (K.sit !== 'tubo') { K.pasan = 0; K.pasaron = []; K.entran = []; } }
+    function limpiar() { if (K.sit === 'espectro') K.hits = []; if (K.sit !== 'tubo') { K.pasan = 0; K.pasaron = []; K.entran = []; } }
     function ponerSituacion(sit) { K.sit = sit; K.iones = []; K.sel = []; K.hits = []; K.pasan = 0; K.pasaron = []; K.entran = []; K.inv = false; K.t = 0; olvidarSellos(); ponerChips(); }
     function ui() {
         marcar('[data-sit-ca]', x => x.dataset.sitCa === K.sit);
