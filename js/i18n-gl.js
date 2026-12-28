@@ -683,4 +683,5 @@ window.I18N_GL = {
   "dos imanes que se atraen": "dous imáns que se atraen",
   "dos imanes que se repelen": "dous imáns que se repelen",
   "un imán escondido": "un imán agochado",
+  "Qué se ve": "Que se ve"
 };

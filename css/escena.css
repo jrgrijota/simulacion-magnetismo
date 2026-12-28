@@ -61,17 +61,17 @@ body .barra-sus .sus-info em { font-style: normal; font-size: .95rem; color: var
 .mandos-pf .nota-mando { margin: 0; color: var(--muted); font-size: calc(var(--u) * var(--l15)); line-height: 1.3; text-align: center; }
 .mandos-pf .boton-suelto { height: calc(var(--u) * 42); font-size: calc(var(--u) * var(--l16)); padding: 0 calc(var(--u) * 10); white-space: nowrap; justify-content: center; width: 100%; }
 .mandos-pf .boton-suelto:disabled { opacity: .5; cursor: default; }
-.mandos-pf .boton-accion { height: calc(var(--u) * 46); font-size: calc(var(--u) * 17); border-width: 2px; border-color: var(--accent); }
+.mandos-pf .boton-accion { height: calc(var(--u) * 46); font-size: calc(var(--u) * var(--l17)); border-width: 2px; border-color: var(--accent); }
 .mandos-pf .boton-accion.apagado { border-color: var(--line); color: var(--muted); }
 .chips-ej { display: grid; grid-template-columns: repeat(4, 1fr); gap: calc(var(--u) * 8); margin-top: calc(var(--u) * 14); }
 .chip-ej {
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
     height: calc(var(--u) * 42); padding: 0; border-radius: calc(var(--u) * 12);
     border: 1.5px solid var(--line); background: var(--panel); color: var(--title);
-    font: 600 calc(var(--u) * 15) var(--font-fun); line-height: 1.05; cursor: pointer; box-shadow: 0 3px 0 var(--boton-sombra);
+    font: 600 calc(var(--u) * var(--l15)) var(--font-fun); line-height: 1.05; cursor: pointer; box-shadow: 0 3px 0 var(--boton-sombra);
 }
 .chip-ej small { font: 400 calc(var(--u) * var(--l15)) system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--muted); }
-.una-linea .chip-ej { font-size: calc(var(--u) * 16.5); }
+.una-linea .chip-ej { font-size: calc(var(--u) * var(--l16-5)); }
 .chip-ej:hover { border-color: var(--accent); }
 .chip-ej[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 1.5px var(--accent), 0 3px 0 var(--boton-sombra); }
 .chip-ej:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--boton-sombra); }
@@ -79,24 +79,24 @@ body .barra-sus .sus-info em { font-style: normal; font-size: .95rem; color: var
 .bloque-botones { display: flex; flex-direction: column; gap: calc(var(--u) * 10); padding-top: calc(var(--u) * 8); }
 .bloque-sw { display: flex; flex-direction: column; gap: calc(var(--u) * 3); padding-top: calc(var(--u) * 4); }
 .mandos-pf .carril.medida { height: calc(var(--u) * 40); width: 100%; margin-bottom: calc(var(--u) * 4); }
-.mandos-pf .carril.medida .carril-btn { flex: 1 1 auto; justify-content: center; font-size: calc(var(--u) * 15); padding: 0 calc(var(--u) * 7); white-space: nowrap; min-width: 0; }
+.mandos-pf .carril.medida .carril-btn { flex: 1 1 auto; justify-content: center; font-size: calc(var(--u) * var(--l15)); padding: 0 calc(var(--u) * 7); white-space: nowrap; min-width: 0; }
 .mandos-pf .mini .fila-slider label { font-size: calc(var(--u) * var(--l15-5)) !important; }
-.mandos-pf .mini .valor-slider { font-size: calc(var(--u) * 17) !important; margin-left: calc(var(--u) * 8); white-space: nowrap; }
+.mandos-pf .mini .valor-slider { font-size: calc(var(--u) * var(--l17)) !important; margin-left: calc(var(--u) * 8); white-space: nowrap; }
 .mandos-pf .mini input[type="range"] { margin-top: calc(var(--u) * 5); }
 /* Barra de tiempo dentro de los mandos (Cargas e Inducción) */
 .mandos-pf .hueco-tiempo { display: flex; margin-bottom: calc(var(--u) * 4); }
 .mandos-pf .transporte { gap: calc(var(--u) * 6); }
 .mandos-pf .transporte .boton-suelto { height: calc(var(--u) * 38); width: auto; }
-.mandos-pf .transporte .boton-paso { width: calc(var(--u) * 38); min-width: calc(var(--u) * 38); font-size: calc(var(--u) * 15); }
-.mandos-pf .transporte .boton-play { min-width: calc(var(--u) * 92); padding: 0 calc(var(--u) * 10); font-size: calc(var(--u) * 15.5); }
+.mandos-pf .transporte .boton-paso { width: calc(var(--u) * 38); min-width: calc(var(--u) * 38); font-size: calc(var(--u) * var(--l15)); }
+.mandos-pf .transporte .boton-play { min-width: calc(var(--u) * 92); padding: 0 calc(var(--u) * 10); font-size: calc(var(--u) * var(--l15-5)); }
 .mandos-pf .transporte .carril.ritmo { height: calc(var(--u) * 38); }
-.mandos-pf .transporte .carril.ritmo .carril-btn { min-width: calc(var(--u) * 32); padding: 0 calc(var(--u) * 6); font-size: calc(var(--u) * 16); }
+.mandos-pf .transporte .carril.ritmo .carril-btn { min-width: calc(var(--u) * 32); padding: 0 calc(var(--u) * 6); font-size: calc(var(--u) * var(--l16)); }
 .mandos-pf .bloque-sw .interruptor { height: calc(var(--u) * 34); }
 /* Carril pequeño dentro de los mandos (qué se mueve, qué ion, pila o alterna) */
 .mandos-pf .carril.mini-carril { height: calc(var(--u) * 38); width: 100%; }
-.mandos-pf .carril.mini-carril .carril-btn { flex: 1 1 0; justify-content: center; font-size: calc(var(--u) * 15); padding: 0 calc(var(--u) * 4); white-space: nowrap; min-width: 0; }
+.mandos-pf .carril.mini-carril .carril-btn { flex: 1 1 auto; justify-content: center; font-size: calc(var(--u) * var(--l15)); padding: 0 calc(var(--u) * 4); white-space: nowrap; min-width: 0; }
 .mandos-pf .rejilla-ion { display: grid; grid-template-columns: 1fr 1fr; gap: calc(var(--u) * 6); }
-.mandos-pf .rejilla-ion .chip-ej { height: calc(var(--u) * 34); font-size: calc(var(--u) * 15); flex-direction: row; gap: calc(var(--u) * 6); }
+.mandos-pf .rejilla-ion .chip-ej { height: calc(var(--u) * 34); font-size: calc(var(--u) * var(--l15)); flex-direction: row; gap: calc(var(--u) * 6); }
 .mandos-pf .rejilla-ion .chip-ej .punto { width: calc(var(--u) * 11); height: calc(var(--u) * 11); border-radius: 50%; background: var(--c); border: 1.5px solid #071a2b; }
 .mandos-pf .bloque-botones .boton-suelto + .boton-suelto { margin-top: 0; }
 .chip-ej.aviso small { color: #ffb38a; }
@@ -165,8 +165,8 @@ body:not(.theme-contrast):not(.theme-marca) .barra-sup .theme-panel { top: 50px;
     .bloque-sw { flex-direction: row; flex-wrap: wrap; gap: calc(var(--u) * 6) calc(var(--u) * 18); padding: 0; }
     .bloque-sw .mini { flex: 1 1 100%; }
     .mandos-pf .valor-slider { font-size: calc(var(--u) * 19) !important; }
-    .chip-ej { font-size: calc(var(--u) * 13.5); }
-    .chip-ej small { font-size: calc(var(--u) * 12); }
+    .chip-ej { font-size: calc(var(--u) * var(--l13-5)); }
+    .chip-ej small { font-size: calc(var(--u) * var(--l12)); }
     .mandos-pf .hueco-tiempo { flex: 1 1 100%; }
 }
 
@@ -176,3 +176,6 @@ body:not(.theme-contrast):not(.theme-marca) .barra-sup .theme-panel { top: 50px;
     .marca-sim h1 { font-size: 1.28rem; }
     .barra-sup .modos .carril-btn { padding: 0 12px; font-size: .95rem; }
 }
+/* letra a 15 px reales: el valor del ejemplo en una sola línea, con algo menos de hueco entre botones */
+.chip-ej, .chip-ej small { white-space: nowrap; }
+.chips-ej { gap: calc(var(--u) * 6); }

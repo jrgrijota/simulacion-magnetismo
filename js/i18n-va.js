@@ -684,4 +684,5 @@ window.I18N_VA = {
   "dos imanes que se atraen": "dos imants que s'atrauen",
   "dos imanes que se repelen": "dos imants que es repel·leixen",
   "un imán escondido": "un imant amagat",
+  "Qué se ve": "Què es veu"
 };

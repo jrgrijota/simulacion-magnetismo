@@ -683,4 +683,5 @@ window.I18N_EN = {
   "dos imanes que se atraen": "two magnets that attract",
   "dos imanes que se repelen": "two magnets that repel",
   "un imán escondido": "a hidden magnet",
+  "Qué se ve": "What you see"
 };
