@@ -342,7 +342,7 @@
     }
     function arrastrar(x) { const a = S.arr; if (a && a.tipo === 'u') { const s = D.mueve === 'iman' ? 1 : -1; D.u = limita(a.u0 + s * (x - a.x0), U_DENTRO, U_FUERA); } }
     function cursor(x, y) {
-        if (D.sit === 'iman' && (D.mueve === 'iman' ? enIman(x, y) : enBobina(x, y))) return 'grab';
+        if (D.sit === 'iman' && (D.mueve === 'iman' ? enIman(x, y) : enBobina(x, y))) return 'pointer';
         if (D.sit === 'dos' && x > 210 && x < 300 && Math.abs(y - 104) < 26) return 'pointer';
         return '';
     }

@@ -364,7 +364,7 @@ function touchEnded() { mouseReleased(); }
 function ponerCursor() {
     const cv = document.querySelector('#canvas-container canvas'); if (!cv) return;
     let c = '';
-    if (!S.zoom && M().cursor) { const [x, y] = puntoMundo(); if (dentroMundo(x, y)) c = S.arr ? 'grabbing' : M().cursor(x, y) || ''; }
+    if (!S.zoom && M().cursor) { const [x, y] = puntoMundo(); if (dentroMundo(x, y)) c = S.arr ? 'pointer' : M().cursor(x, y) || ''; }
     if (cv.style.cursor !== c) cv.style.cursor = c;
 }
 
