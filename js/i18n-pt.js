@@ -683,5 +683,8 @@ window.I18N_PT = {
   "un imán de nevera": "um ímã de geladeira",
   "dos imanes que se atraen": "dois ímãs que se atraem",
   "dos imanes que se repelen": "dois ímãs que se repelem",
-  "un imán escondido": "um ímã escondido"
+  "un imán escondido": "um ímã escondido",
+  "Qué se ve": "O que se vê",
+  "Explicación": "Explicação",
+  "Gráfica": "Gráfico"
 };

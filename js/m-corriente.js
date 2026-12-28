@@ -377,7 +377,7 @@
         return false;
     }
     function arrastrar(x, y) { const a = S.arr; if (a.tipo === 'bg') { C.bg.x = limita(x + a.dx, 70, 600); C.bg.y = limita(y + a.dy, 50, 500); } }
-    function cursor(x, y) { if (Math.hypot(x - C.bg.x, y - C.bg.y) < 36) return 'grab'; if (x > SW_X - 10 && x < SW_X + 70 && Math.abs(y - SW_Y) < 26) return 'pointer'; return ''; }
+    function cursor(x, y) { if (Math.hypot(x - C.bg.x, y - C.bg.y) < 36) return 'pointer'; if (x > SW_X - 10 && x < SW_X + 70 && Math.abs(y - SW_Y) < 26) return 'pointer'; return ''; }
 
     // ── Acciones ──
     function conmutar() {

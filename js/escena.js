@@ -126,18 +126,29 @@ function dibujarPanel() {
     if (!eq.length) return;
     const ly = Math.max(Pn.y + 88 + lin.length * leadM - 8, Pn.y + 88 + 4 * lead - 8);
     forma(`M${px} ${ly}H${Pn.x + Pn.w - (m ? 18 : 24)}`, { s: THEME.linea, sw: 1.4 });
-    eq.forEach((q, i) => { let f = m ? 15.5 : 17; if (anchoT(q, { fs: f, w: 600 }) > ancho_) f = m ? 13.5 : 15.2; T(px, ly + 31 + i * 29, q, { fs: f, w: 600, c: THEME.text, fija: f < 15 }); });
+    eq.forEach((q, i) => {
+        let f = m ? 15.5 : 17; if (anchoT(q, { fs: f, w: 600 }) > ancho_) f = m ? 13.5 : 15.2;
+        // con la letra a 15 px reales puede seguir sin caber: se juntan los productos
+        if (anchoT(q, { fs: f, w: 600 }) > ancho_) q = q.replace(/ · /g, '·').replace(/ \/ /g, '/');
+        // y si aún no cabe, se quita el resultado final (ya está arriba, junto a la etiqueta)
+        if (anchoT(q, { fs: f, w: 600 }) > ancho_ && (q.match(/ = /g) || []).length > 1) q = q.slice(0, q.lastIndexOf(' = '));
+        T(px, ly + 31 + i * 29, q, { fs: f, w: 600, c: THEME.text, fija: f < 15 });
+    });
 }
 function dibujarPiensa() {
     const Q = LAY.piensa, qs = M().piensa();
     tarjetaE(Q.x, Q.y, Q.w, Q.h, 20, THEME.piensaBg);
     T(Q.x + 22, Q.y + 29, i18n.t('Piensa y comprueba'), { fs: 17, w: 700, c: THEME.piensaTit });
-    const bloques = qs.map(q => partir(i18n.t(q), Q.w - 72, { fs: 15.5, sys: true })), n = bloques.reduce((a, b) => a + b.length, 0);
-    const lead = limita((Q.h - 58 - 2 * qs.length) / Math.max(1, n), 18, 21);
+    // letra a 15 px reales: si no caben, se aprieta el interlineado y, en último caso, se enseñan solo las preguntas que caben enteras
+    let bloques = qs.map(q => partir(i18n.t(q), Q.w - 62, { fs: 15.5, sys: true }));
+    const cabeN = (bs, p) => Q.y + 54 + (bs.reduce((a, b) => a + b.length, 0) - 1) * p + 2 * (bs.length - 1) <= Q.y + Q.h - 8;
+    while (bloques.length > 1 && !cabeN(bloques, 17)) bloques = bloques.slice(0, -1);
+    const nl = bloques.reduce((a, b) => a + b.length, 0);
+    const paso = Math.max(17, Math.min(21, (Q.h - 62 - 2 * (bloques.length - 1)) / Math.max(1, nl - 1)));
     let yy = Q.y + 54;
     bloques.forEach((ls, i) => {
         numeroPiensa(Q.x + 32, yy - 5, i + 1);
-        ls.forEach((l) => { T(Q.x + 50, yy, l, { fs: 15.5, w: 500, c: THEME.text, sys: true }); yy += lead; });
+        ls.forEach(l => { T(Q.x + 50, yy, l, { fs: 15.5, w: 500, c: THEME.text, sys: true }); yy += paso; });
         yy += 2;
     });
 }
@@ -364,7 +375,7 @@ function touchEnded() { mouseReleased(); }
 function ponerCursor() {
     const cv = document.querySelector('#canvas-container canvas'); if (!cv) return;
     let c = '';
-    if (!S.zoom && M().cursor) { const [x, y] = puntoMundo(); if (dentroMundo(x, y)) c = S.arr ? 'grabbing' : M().cursor(x, y) || ''; }
+    if (!S.zoom && M().cursor) { const [x, y] = puntoMundo(); if (dentroMundo(x, y)) c = S.arr ? 'pointer' : M().cursor(x, y) || ''; }
     if (cv.style.cursor !== c) cv.style.cursor = c;
 }
 
@@ -494,3 +505,13 @@ function colocarSello() {
 }
 // Acceso para las pruebas
 window.__magnetismo = { S, MOD };
+
+// ── Móvil girado (escena-comun v1.6) ─────────────────────────────
+// Lo principal, entero y grande; lo demás, en pestañas (rectángulos en unidades del lienzo de escritorio)
+window.LETRA_APAISADO = true;
+const MANDOS_LADO = ['mandos-imanes', 'mandos-corriente', 'mandos-cargas', 'mandos-induccion'];   // en el móvil girado, los mandos de debajo de la escena van a la columna izquierda
+window.VISTAS_APAISADO = [
+    { nombre: 'Experimento', x: 0, y: 0, w: 884, h: 540, mandos: MANDOS_LADO },
+    { nombre: 'Explicación', x: 888, y: 0, w: 442, h: 268, mandos: MANDOS_LADO },
+    { nombre: 'Gráfica', x: 888, y: 268, w: 442, h: 412, mandos: MANDOS_LADO },
+];

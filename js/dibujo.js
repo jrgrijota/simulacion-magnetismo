@@ -469,10 +469,13 @@ function haz(d, col = CO.haz, w = 3.2, op = 1) {
 }
 // Velocímetro fijo (la fuerza magnética no cambia la rapidez)
 function velocimetro(x, y, txt, sub) {
-    sombra(R(x, y, 230, 64, 12), 5, 7, 8, 0.5);
-    rect_(x, y, 230, 64, 12, { f: '#141c22', s: '#9fb9cc', sw: 2 });
-    T(x + 14, y + 26, i18n.t('rapidez'), { fs: 15, w: 600, c: '#9fb9cc', sys: true });
-    T(x + 216, y + 27, txt, { fs: 19, w: 700, a: 'end', c: '#fff' });
+    // ancho según lo que mide el texto con la letra real; crece hacia la izquierda (borde derecho fijo)
+    const lab = i18n.t('rapidez'), w = Math.max(230, 40 + anchoT(lab, { fs: 15, w: 600, sys: true }) + anchoT(txt, { fs: 19, w: 700 }), 28 + anchoT(sub, { fs: 15, w: 600, sys: true }));
+    x += 230 - w;
+    sombra(R(x, y, w, 64, 12), 5, 7, 8, 0.5);
+    rect_(x, y, w, 64, 12, { f: '#141c22', s: '#9fb9cc', sw: 2 });
+    T(x + 14, y + 26, lab, { fs: 15, w: 600, c: '#9fb9cc', sys: true });
+    T(x + w - 14, y + 27, txt, { fs: 19, w: 700, a: 'end', c: '#fff' });
     T(x + 14, y + 52, sub, { fs: 15, w: 600, c: CO.verde, sys: true });
 }
 

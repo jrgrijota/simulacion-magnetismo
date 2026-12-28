@@ -477,10 +477,10 @@
         actualizarUI();
     }
     function cursor(x, y) {
-        if (Math.hypot(x - I.bg.x, y - I.bg.y) < 36) return 'grab';
+        if (Math.hypot(x - I.bg.x, y - I.bg.y) < 36) return 'pointer';
         const ms = I.imanes[I.sel]; if (ms && ms.tipo !== 'tierra') { const [hx, hy] = asa(ms); if (Math.hypot(x - hx, y - hy) < 16) return 'alias'; }
-        if (conBandeja() && I.objs.some(o => { const [ox, oy] = posObj(o); return Math.hypot(x - ox, y - oy) < 18; })) return 'grab';
-        const i = imanEn(x, y); return i >= 0 && I.imanes[i].tipo !== 'tierra' ? 'grab' : '';
+        if (conBandeja() && I.objs.some(o => { const [ox, oy] = posObj(o); return Math.hypot(x - ox, y - oy) < 18; })) return 'pointer';
+        const i = imanEn(x, y); return i >= 0 && I.imanes[i].tipo !== 'tierra' ? 'pointer' : '';
     }
     function dobleClic(x, y) { const i = imanEn(x, y); if (i >= 0 && I.sit === 'uno' && I.forma === 'barra') { partirIman(i); actualizarUI(); } }
 
