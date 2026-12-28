@@ -683,5 +683,7 @@ window.I18N_EU = {
   "dos imanes que se atraen": "elkar erakartzen duten bi iman",
   "dos imanes que se repelen": "elkar aldaratzen duten bi iman",
   "un imán escondido": "ezkutuko iman bat",
-  "Qué se ve": "Zer ikusten da"
+  "Qué se ve": "Zer ikusten da",
+  "Explicación": "Azalpena",
+  "Gráfica": "Grafikoa"
 };

@@ -684,5 +684,7 @@ window.I18N_PT = {
   "dos imanes que se atraen": "dois ímãs que se atraem",
   "dos imanes que se repelen": "dois ímãs que se repelem",
   "un imán escondido": "um ímã escondido",
-  "Qué se ve": "O que se vê"
+  "Qué se ve": "O que se vê",
+  "Explicación": "Explicação",
+  "Gráfica": "Gráfico"
 };
